@@ -73,6 +73,7 @@ main{gap:14px}
 .exam-option{padding:10px 12px;margin:8px 0}
 .exam-qbody{padding:18px 22px}
 #install-app{white-space:nowrap;background:#6579ed;color:#fff;border:1px solid #6579ed;padding:9px 13px;border-radius:10px;font-size:12px;font-weight:750}
+#update-app{white-space:nowrap;background:#1f8b68;color:#fff;border:1px solid #1f8b68;padding:9px 13px;border-radius:10px;font-size:12px;font-weight:750}#update-app[hidden]{display:none!important}
 @media(max-width:760px){#install-app{margin-left:auto}.app-header{gap:8px}}
 </style>
 
@@ -172,7 +173,7 @@ body{padding-bottom:0;background:var(--bg)}
 
 </head>
 <body>
-<header class="app-header"><div class="brand"><div class="brand-mark">JP</div><div><h1>JEE PRE</h1><p>YOUR PERSONAL JEE WORKSPACE</p></div></div><nav class="top-nav"><a href="#dashboard">Dashboard</a><a href="#full-paper-solver">Full papers</a><a href="#topic-practice">Topic practice</a><a href="#question-bank" id="nav-question-bank">Practice questions</a></nav><a id="download-apk" class="install-link" href="https://github.com/echo-kernel/Jee-master-web/releases/download/android-latest/app-debug.apk">↓ Download Android APK</a><button id="install-app" type="button">Install web app</button><button id="theme-toggle" type="button" aria-label="Switch color theme">☀️ Light mode</button></header>
+<header class="app-header"><div class="brand"><div class="brand-mark">JP</div><div><h1>JEE PRE</h1><p>YOUR PERSONAL JEE WORKSPACE</p></div></div><nav class="top-nav"><a href="#dashboard">Dashboard</a><a href="#full-paper-solver">Full papers</a><a href="#topic-practice">Topic practice</a><a href="#question-bank" id="nav-question-bank">Practice questions</a></nav><a id="download-apk" class="install-link" href="https://github.com/echo-kernel/Jee-master-web/releases/download/android-latest/app-debug.apk">↓ Download Android APK</a><button id="update-app" type="button" hidden>Check app updates</button><button id="install-app" type="button">Install web app</button><button id="theme-toggle" type="button" aria-label="Switch color theme">☀️ Light mode</button></header>
 <main id="dashboard"><section class="hero card"><div class="eyebrow">JEE PREPARATION • MAIN + ADVANCED</div><h2>Your JEE journey.<br>One focused workspace.</h2><p>Practice chapter-wise, attempt full-length papers, and track your preparation with a clean coaching-app experience.</p><div class="hero-actions"><a href="#topic-practice">Start practice</a><a href="#full-paper-solver">Attempt a mock test</a></div><div class="hero-mark">JP</div></section><section class="home-tiles"><a class="home-tile" href="#topic-practice"><span class="tile-icon">✎</span><b>Chapter-wise practice</b><small>Physics · Chemistry · Mathematics</small><span class="tile-link">Explore chapters →</span></a><a class="home-tile" href="#full-paper-solver"><span class="tile-icon">▤</span><b>Previous year papers</b><small>JEE Main and JEE Advanced</small><span class="tile-link">View papers →</span></a><a class="home-tile" href="#test-launcher"><span class="tile-icon">◷</span><b>Mock tests</b><small>Timed exam-style practice</small><span class="tile-link">Start a test →</span></a></section>
 <section class="card" id="full-paper-solver">
 <h2>Full PYQ test</h2>
@@ -457,6 +458,30 @@ el('install-app').addEventListener('click',async()=>{
 });
 window.addEventListener('appinstalled',()=>{el('install-app').textContent='App installed'});
 
+/* Native Android app updater */
+(async()=>{
+ const b=document.getElementById('update-app');
+ const native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+ if(!native||!b)return;
+ b.hidden=false;b.textContent='Checking updates…';
+ let apkUrl='';
+ try{
+  const pair=await Promise.all([fetch('./app-version.json',{cache:'no-store'}),fetch('https://api.github.com/repos/echo-kernel/Jee-master-web/releases/tags/android-latest',{cache:'no-store'})]);
+  if(!pair[0].ok||!pair[1].ok)throw Error('Update check unavailable');
+  const local=await pair[0].json(),release=await pair[1].json();
+  const m=String(release.body||'').match(/Build:\\s*(\\d+)/i);
+  const latest=m?Number(m[1]):0, current=Number(local.build||0);
+  const asset=(release.assets||[]).find(x=>x.name==='app-debug.apk');
+  if(!asset)throw Error('APK not found');apkUrl=asset.browser_download_url;
+  if(latest>current){b.textContent='Update available · v'+latest;b.disabled=false;}
+  else{b.textContent='App is up to date';b.disabled=true;}
+ }catch(e){b.textContent='Update check failed';b.title=e.message;}
+ b.addEventListener('click',async()=>{
+  if(!apkUrl){b.textContent='Retry by reopening app';return;}
+  try{const p=window.Capacitor?.Plugins?.Browser;if(p?.open)await p.open({url:apkUrl});else window.open(apkUrl,'_system');}
+  catch(e){window.open(apkUrl,'_system');}
+ });
+})();
 boot();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
