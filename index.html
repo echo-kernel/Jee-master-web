@@ -626,7 +626,7 @@ try{const savedUrl=sessionStorage.getItem('jee-pre-backend-url');if(savedUrl)el(
 // Focus the home screen on practice choices; reveal the question list on demand.
 const questionBankSection=el('question-bank');
 function openQuestionBank(){questionBankSection.classList.add('is-open');questionBankSection.scrollIntoView({behavior:'smooth',block:'start'});}
-el('nav-question-bank').addEventListener('click',openQuestionBank);
+const navQuestionBank=el('nav-question-bank');if(navQuestionBank)navQuestionBank.addEventListener('click',openQuestionBank);
 
 
 /* PWA install action shown in the top bar */
