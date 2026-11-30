@@ -247,7 +247,16 @@ body{padding-bottom:0;background:var(--bg)}
 <script>
 window.MathJax = {
   tex: {
-    inlineMath: [['
+    inlineMath: [['$', '$'], [String.fromCharCode(92)+'(', String.fromCharCode(92)+')']],
+    displayMath: [['$$', '$$'], [String.fromCharCode(92)+'[', String.fromCharCode(92)+']']],
+    processEscapes: true,
+    packages: {'[+]': ['ams']}
+  },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] },
+  chtml: { scale: 1, matchFontHeight: false }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" defer></script>
 <script>
 const mainNode=document.querySelector('main');
 const heroNode=mainNode.querySelector('.hero');
