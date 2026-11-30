@@ -47,6 +47,8 @@ jobs:
           cp private-bank/data/jee-main-pyqs.json data/jee-main-pyqs.json
           if [ -d private-bank/assets/diagrams ]; then mkdir -p assets/diagrams; cp -R private-bank/assets/diagrams/. assets/diagrams/; fi
           echo "Public question bank size: $(wc -c < data/jee-main-pyqs.json) bytes"
+          # Do not publish the private repository checkout or its extraction/source files.
+          rm -rf private-bank
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website files
