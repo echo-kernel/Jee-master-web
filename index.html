@@ -60,47 +60,19 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.01em}
 <header class="app-header"><div class="brand"><div class="brand-mark">JP</div><div><h1>JEE PRE</h1><p>YOUR PERSONAL JEE WORKSPACE</p></div></div><nav class="top-nav"><a href="#dashboard">Dashboard</a><a href="#full-paper-solver">Full papers</a><a href="#topic-practice">Topic practice</a><a href="#question-bank" id="nav-question-bank">Practice questions</a></nav><button id="theme-toggle" type="button" aria-label="Switch color theme">☀️ Light mode</button></header>
 <main id="dashboard"><section class="hero card"><div class="eyebrow">JEE PREPARATION • MAIN + ADVANCED</div><h2>Your JEE journey.<br>One focused workspace.</h2><p>Practice chapter-wise, attempt full-length papers, and track your preparation with a clean coaching-app experience.</p><div class="hero-actions"><a href="#topic-practice">Start practice</a><a href="#full-paper-solver">Attempt a mock test</a></div><div class="hero-mark">JP</div></section><section class="home-tiles"><a class="home-tile" href="#topic-practice"><span class="tile-icon">✎</span><b>Chapter-wise practice</b><small>Physics · Chemistry · Mathematics</small><span class="tile-link">Explore chapters →</span></a><a class="home-tile" href="#full-paper-solver"><span class="tile-icon">▤</span><b>Previous year papers</b><small>JEE Main and JEE Advanced</small><span class="tile-link">View papers →</span></a><a class="home-tile" href="#test-launcher"><span class="tile-icon">◷</span><b>Mock tests</b><small>Timed exam-style practice</small><span class="tile-link">Start a test →</span></a></section>
 <section class="card" id="full-paper-solver">
-<h2>Full paper practice</h2>
-<p class="muted">Choose a year, session, shift and paper from your imported bank. Matching questions open in the timed exam interface in imported source order. The official PDF viewer remains below.</p>
-<div class="filters">
-<select id="paper-choice" aria-label="Choose a question paper">
-<option value="https://jeeadv.ac.in/past_qps/2025_1_English.pdf">JEE Advanced 2025 · Paper 1 · English</option>
-<option value="https://jeeadv.ac.in/past_qps/2025_2_English.pdf">JEE Advanced 2025 · Paper 2 · English</option>
-<option value="https://nta.ac.in/Download/ExamPaper/Paper_20250530112440.pdf">JEE Main 28 Jan 2025 · Shift 1</option>
-<option value="https://nta.ac.in/Download/ExamPaper/Paper_20250715181556.pdf">JEE Main 8 Apr 2025 · Shift 2</option>
-</select>
-<button id="load-paper" type="button">Load paper</button>
-<a id="open-paper" class="option" href="https://jeeadv.ac.in/past_qps/2025_1_English.pdf" target="_blank" rel="noopener">Open PDF in new tab</a>
+<h2>Full PYQ test</h2>
+<p class="muted">Choose the exam, year, session, shift and paper. JEE PRE will assemble the tagged questions into the timed CBT test interface—not open a PDF.</p>
+<div class="filters paper-bank-filters">
+<select id="paper-exam" aria-label="Exam"><option value="JEE_MAIN">JEE Main</option><option value="JEE_ADVANCED">JEE Advanced</option></select>
+<select id="paper-year" aria-label="Year"><option value="">Select year</option></select>
+<select id="paper-session" aria-label="Session"><option value="">All sessions</option><option value="January">January</option><option value="April">April</option><option value="Session 1">Session 1</option><option value="Session 2">Session 2</option></select>
+<select id="paper-shift" aria-label="Shift"><option value="">All shifts</option></select>
+<select id="paper-number" aria-label="Paper"><option value="">All papers</option><option value="1">Paper 1</option><option value="2">Paper 2</option></select>
+<button id="start-paper-bank" type="button">Start full test</button>
 </div>
-<div style="margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden">
-<iframe id="paper-frame" title="Selected JEE question paper" src="https://jeeadv.ac.in/past_qps/2025_1_English.pdf" style="width:100%;height:72vh;min-height:480px;border:0;background:white"></iframe>
-</div>
-<p class="muted">If the PDF viewer is blank on your phone, tap “Open PDF in new tab”.</p>
+<p id="paper-bank-status" class="muted">Loading available tagged papers…</p>
 </section>
-<section class="card" aria-labelledby="pyq-sources-title">
-<h2 id="pyq-sources-title">Previous-year question papers</h2>
-<p class="muted">Open the original paper sources. Question-bank extraction is tracked separately; links here do not imply questions have already been imported.</p>
-<div class="filters paper-bank-filters"><select id="paper-exam"><option value="JEE_MAIN">JEE Main</option><option value="JEE_ADVANCED">JEE Advanced</option></select><select id="paper-year"><option value="">Select year</option></select><select id="paper-session"><option value="">All sessions</option><option value="January">January</option><option value="April">April</option><option value="Session 1">Session 1</option><option value="Session 2">Session 2</option></select><select id="paper-shift"><option value="">All shifts</option></select><select id="paper-number"><option value="">All papers</option><option value="1">Paper 1</option><option value="2">Paper 2</option></select><button id="start-paper-bank" type="button">Solve selected paper</button></div><p id="paper-bank-status" class="muted">Import questions with year/session/shift/paper metadata to enable exact paper selection.</p><div class="filters">
-<a class="option" href="https://engineering.careers360.com/articles/jee-main-question-papers" target="_blank" rel="noopener">JEE Main · Careers360 · 2014–2026 year-wise papers</a>
-<a class="option" href="https://engineering.careers360.com/download/ebooks/jee-main-2025-january-session-official-question-paper-detailed-solution" target="_blank" rel="noopener">JEE Main 2025 January · Careers360 paper + solutions</a>
-<a class="option" href="https://jeeadv.ac.in/archive.html" target="_blank" rel="noopener">JEE Advanced · Official archive · 2007–2025</a>
-<a class="option" href="https://jeeadv.ac.in/past_qps/2025_1_English.pdf" target="_blank" rel="noopener">Advanced 2025 · Paper 1 · English PDF</a>
-<a class="option" href="https://jeeadv.ac.in/past_qps/2025_2_English.pdf" target="_blank" rel="noopener">Advanced 2025 · Paper 2 · English PDF</a>
-<a class="option" href="https://admission.aglasem.com/jee-main-2025-question-paper/" target="_blank" rel="noopener">JEE Main 2025 · AglaSem · 17 shift-wise papers</a>
-<a class="option" href="https://previousyearquestions.app/jee-main/2025/" target="_blank" rel="noopener">JEE Main 2025 · PreviousYearQuestions.app · paper index + official keys</a>
-<a class="option" href="https://nta.ac.in/Download/ExamPaper/Paper_20250715180336.pdf" target="_blank" rel="noopener">NTA official · 22 January 2025 · Shift 1 PDF</a>
-<a class="option" href="https://nta.ac.in/Download/ExamPaper/Paper_20250715180122.pdf" target="_blank" rel="noopener">NTA official · 23 January 2025 · Shift 1 PDF</a>
-<a class="option" href="https://nta.ac.in/Download/ExamPaper/Paper_20250530112440.pdf" target="_blank" rel="noopener">NTA official · 28 January 2025 · Shift 1 PDF</a>
-<a class="option" href="https://nta.ac.in/Download/ExamPaper/Paper_20250715181556.pdf" target="_blank" rel="noopener">NTA official · 8 April 2025 · Shift 2 PDF</a>
-<a class="option" href="https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/02/2025021039.pdf" target="_blank" rel="noopener">NTA official · JEE Main 2025 Session 1 final answer key</a>
-<a class="option" href="https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/04/2025041892.pdf" target="_blank" rel="noopener">NTA official · JEE Main 2025 Session 2 final answer key</a>
-<a class="option" href="https://docs.aglasem.com/view/c06646e8-6565-11f1-88b5-0a5e36bc6706" target="_blank" rel="noopener">JEE Main 2025 · 22 January Shift 2 · AglaSem preview</a>
-<a class="option" href="https://jeeadv.ac.in/past_qps/2025_1_English.pdf" target="_blank" rel="noopener">JEE Advanced 2025 · Paper 1 · Official English PDF</a>
-<a class="option" href="https://jeeadv.ac.in/past_qps/2025_2_English.pdf" target="_blank" rel="noopener">JEE Advanced 2025 · Paper 2 · Official English PDF</a>
-<a class="option" href="https://jeeadv.ac.in/archive.html" target="_blank" rel="noopener">JEE Advanced · Official archive · 2007–2025</a>
 
-</div>
-</section>
 <section class="stats"><div class="card stat"><span class="muted">Questions loaded</span><strong id="count">0</strong></div><div class="card stat"><span class="muted">Answer checked</span><strong id="verified">0</strong></div><div class="card stat"><span class="muted">Subjects</span><strong>3</strong></div></section>
 <section class="card" id="private-connection">
 <h2>Private bank connection</h2>
@@ -153,7 +125,7 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.01em}
 <footer>Question bank is being assembled in verified batches. Only questions checked against their source and answer key will be labelled verified. See the repository README for source and reuse policy.</footer>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" defer></script>
 <script>
-const mainNode=document.querySelector('main');const heroNode=document.createElement('section');heroNode.className='card hero';heroNode.innerHTML='<div class="eyebrow">JEE MAIN · JEE ADVANCED</div><h2>Prepare smarter.<br>Practice with purpose.</h2><p>Your focused workspace for previous-year questions, chapter-wise practice and full-paper attempts. Choose a topic and keep moving.</p><div class="hero-actions"><a href="#practice">Explore question bank</a><a href="#full-paper-solver">Open full papers</a></div><div class="hero-mark">∑</div>';mainNode.prepend(heroNode);const kids=[...mainNode.children];const statsNode=kids.find(x=>x.classList.contains('stats'));const testLauncherNode=document.getElementById('test-launcher');if(testLauncherNode&&statsNode)mainNode.insertBefore(testLauncherNode,statsNode);const bankNode=document.getElementById('private-bank');const practiceNode=document.getElementById('questions')?.closest('.card');const paperNode=document.getElementById('full-paper-solver');const sourceNode=document.getElementById('pyq-sources-title')?.closest('.card');const diagramNode=kids.find(x=>x.textContent.includes('Diagram support'));if(statsNode)mainNode.append(statsNode);if(practiceNode)mainNode.append(practiceNode);if(bankNode)mainNode.append(bankNode);if(paperNode)mainNode.append(paperNode);if(sourceNode){sourceNode.hidden=false;const title=sourceNode.querySelector('#pyq-sources-title');if(title)title.textContent='Select a PYQ paper';}if(diagramNode)diagramNode.hidden=true;if(practiceNode){const h=practiceNode.querySelector('h2');if(h){h.id='practice';h.textContent='Question practice';}}if(bankNode){const h=bankNode.querySelector('h2');if(h)h.textContent='Optional local import';}
+const mainNode=document.querySelector('main');const heroNode=document.createElement('section');heroNode.className='card hero';heroNode.innerHTML='<div class="eyebrow">JEE MAIN · JEE ADVANCED</div><h2>Prepare smarter.<br>Practice with purpose.</h2><p>Your focused workspace for previous-year questions, chapter-wise practice and full-paper attempts. Choose a topic and keep moving.</p><div class="hero-actions"><a href="#practice">Explore question bank</a><a href="#full-paper-solver">Open full papers</a></div><div class="hero-mark">∑</div>';mainNode.prepend(heroNode);const kids=[...mainNode.children];const statsNode=kids.find(x=>x.classList.contains('stats'));const testLauncherNode=document.getElementById('test-launcher');if(testLauncherNode&&statsNode)mainNode.insertBefore(testLauncherNode,statsNode);const bankNode=document.getElementById('private-bank');const practiceNode=document.getElementById('questions')?.closest('.card');const paperNode=document.getElementById('full-paper-solver');const sourceNode=document.getElementById('pyq-sources-title')?.closest('.card');const diagramNode=kids.find(x=>x.textContent.includes('Diagram support'));if(statsNode)mainNode.append(statsNode);if(practiceNode)mainNode.append(practiceNode);if(bankNode)mainNode.append(bankNode);if(paperNode)mainNode.append(paperNode);if(sourceNode)sourceNode.hidden=true;if(diagramNode)diagramNode.hidden=true;if(practiceNode){const h=practiceNode.querySelector('h2');if(h){h.id='practice';h.textContent='Question practice';}}if(bankNode){const h=bankNode.querySelector('h2');if(h)h.textContent='Optional local import';}
 let all=[];const selections={},submitted={},numericInputs={};let bankSource='built-in',currentPage=0;const PAGE_SIZE=50;
 const el=id=>document.getElementById(id);
 const DB_NAME='jee-master-private-bank',STORE='questions';
