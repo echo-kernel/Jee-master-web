@@ -145,7 +145,7 @@ function normalizeExternal(q,i){
  const rawExam=String(q.exam||q.exam_type||q.examType||q.exam_name||q.paperTitle||q.paper_title||q.paper_name||'').toLowerCase();
  const exam=rawExam.includes('advanced')?'JEE_ADVANCED':'JEE_MAIN';
  const rawDate=String(q.examDate||q.exam_date||q.date||q.examDateString||'');
- const titleDate=paper.match(/(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)[\\s,-]+(20\\d{2})/i);
+ const titleDate=paper.match(/(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:[\\s,-]+(20\\d{2}))?/i);
  const titleYear=paper.match(/\\b(20\\d{2})\\b/);
  let date=rawDate||null,dateYear=null,dateMonth=null,dateHour=null;
  const iso=rawDate.match(/(20\\d{2})[-/](\\d{1,2})[-/](\\d{1,2})/);
@@ -155,7 +155,7 @@ function normalizeExternal(q,i){
  if(timeMatch)dateHour=Number(timeMatch[1]);
  if(iso){dateYear=Number(iso[1]);dateMonth=Number(iso[2])}
  else if(dmy){dateYear=Number(dmy[3]);dateMonth=Number(dmy[2])}
- else if(named){dateYear=Number(named[3]);dateMonth=new Date(named[2]+' 1, 2000').getMonth()+1}
+ else if(named){dateYear=Number(named[3]||(titleYear&&titleYear[1]));dateMonth=new Date(named[2]+' 1, 2000').getMonth()+1}
  else if(titleYear)dateYear=Number(titleYear[1]);
  if(!date&&titleDate)date=titleDate[0]+(titleYear?' '+titleYear[1]:'');
  const year=Number(q.year||q.exam_year||dateYear)||null;
