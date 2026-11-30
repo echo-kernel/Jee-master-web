@@ -486,7 +486,7 @@ window.addEventListener('appinstalled',()=>{el('install-app').textContent='App i
 /* Native Android app updater */
 (async()=>{
  const b=document.getElementById('update-app');
- const native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+ const native=!!((window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform())||location.protocol==='capacitor:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
  if(!native||!b)return;
  document.body.classList.add('native-app');
  b.hidden=false;b.textContent='Checking updates…';
