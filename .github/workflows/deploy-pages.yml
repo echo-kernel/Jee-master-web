@@ -23,6 +23,30 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Checkout private question bank
+        uses: actions/checkout@v4
+        with:
+          repository: echo-kernel/Jee-master
+          token: ${{ secrets.PRIVATE_BANK_TOKEN }}
+          path: private-bank
+          persist-credentials: false
+      - name: Add public PYQ bank to website
+        run: |
+          test -s private-bank/data/jee-main-pyqs.json || (echo "Private PYQ bank missing or empty" && exit 1)
+          node <<'NODE'
+          const fs = require('fs');
+          const p = 'private-bank/data/jee-main-pyqs.json';
+          const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+          const rows = Array.isArray(raw) ? raw : raw.questions;
+          if (!Array.isArray(rows)) throw new Error('PYQ JSON has no questions array');
+          const usable = rows.filter(q => q && String(q.question_text ?? q.question_html ?? q.question ?? q.content ?? '').trim());
+          console.log('Publishing usable PYQs:', usable.length, 'of', rows.length);
+          if (usable.length !== 14973) throw new Error('Unexpected PYQ count; refusing to publish');
+          NODE
+          mkdir -p data
+          cp private-bank/data/jee-main-pyqs.json data/jee-main-pyqs.json
+          if [ -d private-bank/assets/diagrams ]; then mkdir -p assets/diagrams; cp -R private-bank/assets/diagrams/. assets/diagrams/; fi
+          echo "Public question bank size: $(wc -c < data/jee-main-pyqs.json) bytes"
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website files
