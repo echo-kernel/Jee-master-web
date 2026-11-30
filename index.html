@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020"><link rel="manifest" href="manifest.json"><title>JEE Master</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e31;--line:#2b3852;--text:#f2f5ff;--muted:#a6b3ca;--accent:#78aaff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,Arial}header{padding:24px max(18px,calc((100% - 1000px)/2));background:#111a2c;border-bottom:1px solid var(--line)}h1{margin:0;font-size:28px}header p{margin:4px 0;color:var(--muted)}main{max-width:1000px;margin:22px auto;padding:0 16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}.stat strong{display:block;font-size:25px}.muted{color:var(--muted)}.filters{display:flex;gap:10px;flex-wrap:wrap}select,input,button{font:inherit;background:#0d1526;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}select,input{flex:1;min-width:145px}.question{margin-top:14px}.question h3{margin:0 0 12px}.option{display:block;padding:9px 11px;margin:7px 0;border:1px solid var(--line);border-radius:9px;text-align:left;width:100%}.option.selected{border-color:var(--accent);background:#1b3150}.option.correct{border-color:#31b77a;background:#123729}.option.incorrect{border-color:#e36b6b;background:#3b2026}.figure{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:8px}.tag{font-size:12px;color:#b9d4ff}.empty{text-align:center;padding:28px 12px}.answer{margin-top:10px;padding:10px;background:#0d1728;border-radius:8px}button{cursor:pointer;background:#20375a}button:disabled{opacity:.5}footer{max-width:1000px;margin:25px auto;padding:0 16px 30px;color:var(--muted);font-size:13px}@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats .card:last-child{grid-column:span 2}}
+</style></head>
+<body>
+<header><h1>JEE Master</h1><p>JEE Main + Advanced practice workspace</p></header>
+<main>
+<section class="card" id="full-paper-solver">
+<h2>Full paper solver · PDF mode</h2>
+<p class="muted">Choose an official public paper and solve it here. This opens the original question paper; use the official answer key after attempting it. In-app question-by-question scoring is being built separately.</p>
+<div class="filters">
+<select id="paper-choice" aria-label="Choose a question paper">
+<option value="https://jeeadv.ac.in/past_qps/2025_1_English.pdf">JEE Advanced 2025 · Paper 1 · English</option>
+<option value="https://jeeadv.ac.in/past_qps/2025_2_English.pdf">JEE Advanced 2025 · Paper 2 · English</option>
+<option value="https://nta.ac.in/Download/ExamPaper/Paper_20250530112440.pdf">JEE Main 28 Jan 2025 · Shift 1</option>
+<option value="https://nta.ac.in/Download/ExamPaper/Paper_20250715181556.pdf">JEE Main 8 Apr 2025 · Shift 2</option>
+</select>
+<button id="load-paper" type="button">Load paper</button>
+<a id="open-paper" class="option" href="https://jeeadv.ac.in/past_qps/2025_1_English.pdf" target="_blank" rel="noopener">Open PDF in new tab</a>
+</div>
+<div style="margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+<iframe id="paper-frame" title="Selected JEE question paper" src="https://jeeadv.ac.in/past_qps/2025_1_English.pdf" style="width:100%;height:72vh;min-height:480px;border:0;background:white"></iframe>
+</div>
+<p class="muted">If the PDF viewer is blank on your phone, tap “Open PDF in new tab”.</p>
+</section>
+<section class="card" aria-labelledby="pyq-sources-title">
+<h2 id="pyq-sources-title">Previous-year question papers</h2>
+<p class="muted">Open the original paper sources. Question-bank extraction is tracked separately; links here do not imply questions have already been imported.</p>
+<div class="filters">
+<a class="option" href="https://engineering.careers360.com/articles/jee-main-question-papers" target="_blank" rel="noopener">JEE Main · Careers360 · 2014–2026 year-wise papers</a>
+<a class="option" href="https://engineering.careers360.com/download/ebooks/jee-main-2025-january-session-official-question-paper-detailed-solution" target="_blank" rel="noopener">JEE Main 2025 January · Careers360 paper + solutions</a>
+<a class="option" href="https://jeeadv.ac.in/archive.html" target="_blank" rel="noopener">JEE Advanced · Official archive · 2007–2025</a>
+<a class="option" href="https://jeeadv.ac.in/past_qps/2025_1_English.pdf" target="_blank" rel="noopener">Advanced 2025 · Paper 1 · English PDF</a>
+<a class="option" href="https://jeeadv.ac.in/past_qps/2025_2_English.pdf" target="_blank" rel="noopener">Advanced 2025 · Paper 2 · English PDF</a>
+<a class="option" href="https://admission.aglasem.com/jee-main-2025-question-paper/" target="_blank" rel="noopener">JEE Main 2025 · AglaSem · 17 shift-wise papers</a>
+<a class="option" href="https://previousyearquestions.app/jee-main/2025/" target="_blank" rel="noopener">JEE Main 2025 · PreviousYearQuestions.app · paper index + official keys</a>
+<a class="option" href="https://nta.ac.in/Download/ExamPaper/Paper_20250715180336.pdf" target="_blank" rel="noopener">NTA official · 22 January 2025 · Shift 1 PDF</a>
+<a class="option" href="https://nta.ac.in/Download/ExamPaper/Paper_20250715180122.pdf" target="_blank" rel="noopener">NTA official · 23 January 2025 · Shift 1 PDF</a>
+<a class="option" href="https://nta.ac.in/Download/ExamPaper/Paper_20250530112440.pdf" target="_blank" rel="noopener">NTA official · 28 January 2025 · Shift 1 PDF</a>
+<a class="option" href="https://nta.ac.in/Download/ExamPaper/Paper_20250715181556.pdf" target="_blank" rel="noopener">NTA official · 8 April 2025 · Shift 2 PDF</a>
+<a class="option" href="https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/02/2025021039.pdf" target="_blank" rel="noopener">NTA official · JEE Main 2025 Session 1 final answer key</a>
+<a class="option" href="https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/04/2025041892.pdf" target="_blank" rel="noopener">NTA official · JEE Main 2025 Session 2 final answer key</a>
+<a class="option" href="https://docs.aglasem.com/view/c06646e8-6565-11f1-88b5-0a5e36bc6706" target="_blank" rel="noopener">JEE Main 2025 · 22 January Shift 2 · AglaSem preview</a>
+<a class="option" href="https://jeeadv.ac.in/past_qps/2025_1_English.pdf" target="_blank" rel="noopener">JEE Advanced 2025 · Paper 1 · Official English PDF</a>
+<a class="option" href="https://jeeadv.ac.in/past_qps/2025_2_English.pdf" target="_blank" rel="noopener">JEE Advanced 2025 · Paper 2 · Official English PDF</a>
+<a class="option" href="https://jeeadv.ac.in/archive.html" target="_blank" rel="noopener">JEE Advanced · Official archive · 2007–2025</a>
+
+</div>
+</section>
+<section class="stats"><div class="card stat"><span class="muted">Questions loaded</span><strong id="count">0</strong></div><div class="card stat"><span class="muted">Answer checked</span><strong id="verified">0</strong></div><div class="card stat"><span class="muted">Subjects</span><strong>3</strong></div></section>
+<section class="card" id="private-bank">
+<h2>Import your private PYQ bank</h2>
+<p class="muted">Import the extracted JSON file on this device. The bank is stored in this browser's private local database and is not uploaded to this website.</p>
+<div class="filters"><input id="bank-file" type="file" accept=".json,application/json"><button id="import-bank" type="button">Import question bank</button><button id="clear-bank" type="button">Remove imported bank</button></div>
+<p id="bank-status" class="muted" role="status">No private bank imported yet. The built-in sample question remains available.</p>
+</section>
+<section class="card"><h2>Question practice</h2><div class="filters">
+<select id="exam"><option value="">All exams</option><option>JEE_MAIN</option><option>JEE_ADVANCED</option></select>
+<select id="subject"><option value="">All subjects</option><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select>
+<select id="year"><option value="">All years</option></select>
+<input id="search" placeholder="Search chapter or topic">
+</div><div id="questions" class="empty muted">Loading question bank…</div></section>
+<section class="card"><h2>Diagram support</h2><p class="muted">Questions can display original paper figures or clearly marked recreated diagrams. Each figure is linked to its source paper and page. Figures are not silently omitted when a question requires one.</p></section>
+</main>
+<footer>Question bank is being assembled in verified batches. Only questions checked against their source and answer key will be labelled verified. See the repository README for source and reuse policy.</footer>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" defer></script>
+<script>
+let all=[];const selections={},submitted={},numericInputs={};let bankSource='built-in';
+const el=id=>document.getElementById(id);
+const DB_NAME='jee-master-private-bank',STORE='questions';
+function openBank(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function saveBank(rows){const db=await openBank();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(rows,'all');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
+async function readBank(){const db=await openBank();const rows=await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly');const req=tx.objectStore(STORE).get('all');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});db.close();return rows||null}
+async function deleteBank(){const db=await openBank();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete('all');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
+function subjectName(s){const v=String(s||'').toLowerCase();return v==='mathematics'?'Mathematics':v==='physics'?'Physics':v==='chemistry'?'Chemistry':s||'Unknown'}
+function normalizeExternal(q,i){
+ const opts=Array.isArray(q.options)?q.options.map((o,j)=>({id:String(o.identifier??o.id??String.fromCharCode(65+j)),text:String(o.content??o.text??'')})):[];
+ const corr=Array.isArray(q.correct_options)?q.correct_options.map(String):[];
+ const type=String(q.type||'').toLowerCase();
+ let answer=null;
+ if(type==='mcq'&&corr.length===1)answer=corr[0];
+ else if(type==='mcqm'&&corr.length)answer=corr;
+ const paper=String(q.paperTitle||'');
+ return {id:'external-'+String(q.question_id||i),exam:'JEE_MAIN',year:Number(q.year)||null,session:null,date:q.examDate||null,shift:null,paper:null,subject:subjectName(q.subject),chapter:String(q.chapter||q.chpaterGroup||''),topic:String(q.topic||''),question_type:type==='mcqm'?'multiple_correct':type==='integer'?'integer':'single_correct',question_text:String(q.question_text??q.question??''),options:opts,answer,explanation:String(q.explanation||''),source:{title:paper||'Imported JEE Main question',url:'https://github.com/HostServer001/jee_mains_pyqs_data_base',page:null},verification:{status:answer?'unverified':'needs_review',notes:answer?'Imported answer; not independently verified.':'Source answer is missing; practice only, not scoreable.'},_sourceType:type,_sourceImages:!!q.isImgQuestion};
+}
+const allowedTags=new Set(['P','BR','DIV','SPAN','B','STRONG','I','EM','U','SUP','SUB','UL','OL','LI','TABLE','TBODY','TR','TD','TH','IMG']);
+const imageHosts=new Set(['app-content.cdn.examgoal.net','imagex.cdn.examgoal.net','gateclass.static.cdn.examgoal.net','gateclass.cdn.examgoal.net']);
+function safeFragment(raw){
+ const parsed=new DOMParser().parseFromString('<div>'+String(raw||'')+'</div>','text/html'),root=document.createDocumentFragment();
+ function copy(node,parent){
+  if(node.nodeType===Node.TEXT_NODE){parent.append(document.createTextNode(node.nodeValue));return}
+  if(node.nodeType!==Node.ELEMENT_NODE)return;
+  if(!allowedTags.has(node.tagName)){node.childNodes.forEach(n=>copy(n,parent));return}
+  const out=document.createElement(node.tagName.toLowerCase());
+  if(node.tagName==='IMG'){try{const u=new URL(node.getAttribute('src')||'');if(u.protocol==='https:'&&imageHosts.has(u.hostname)){out.src=u.href;out.alt=(node.getAttribute('alt')||'Question figure').slice(0,200);out.loading='lazy';out.className='figure'}else return}catch{return}}
+  node.childNodes.forEach(n=>copy(n,out));parent.append(out);
+ }
+ parsed.body.firstChild.childNodes.forEach(n=>copy(n,root));return root;
+}
+function addRich(parent,raw){parent.append(safeFragment(raw))}
+function render(){
+ const exam=el('exam').value,subject=el('subject').value,year=el('year').value,q=el('search').value.toLowerCase();
+ const rows=all.filter(x=>(!exam||x.exam===exam)&&(!subject||x.subject===subject)&&(!year||String(x.year)===year)&&(!q||[x.chapter,x.topic,x.question_text].join(' ').toLowerCase().includes(q)));
+ el('count').textContent=all.length;el('verified').textContent=all.filter(x=>['verified','answer_checked'].includes(x.verification?.status)).length;
+ if(!rows.length){el('questions').className='empty muted';el('questions').textContent=all.length?'No matching questions.':'No PYQs imported yet.';return}
+ el('questions').className='';el('questions').replaceChildren();
+ rows.slice(0,100).forEach((x,i)=>{
+  const card=document.createElement('article');card.className='card question';
+  const h=document.createElement('div');h.className='question-rich';addRich(h,x.question_text);card.append(h);
+  const meta=document.createElement('div');meta.className='tag';meta.textContent=[x.exam,x.year,x.session,x.date,x.shift,x.paper?'Paper '+x.paper:'',x.subject,x.chapter,x.question_type,x.verification?.status].filter(Boolean).join(' · ');card.append(meta);
+  const isSubmitted=!!submitted[x.id],selected=selections[x.id]||(x.question_type==='multiple_correct'?[]:'');
+  const hasAnswer=x.answer!==null&&x.answer!==undefined&&!(Array.isArray(x.answer)&&!x.answer.length);
+  if(x.question_type==='integer'||x.question_type==='numerical'){
+   const inp=document.createElement('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='Enter numerical answer';inp.value=numericInputs[x.id]||'';inp.disabled=isSubmitted;inp.addEventListener('input',()=>numericInputs[x.id]=inp.value);card.append(inp);
+  }else (x.options||[]).forEach(o=>{
+   const b=document.createElement(x.question_type==='multiple_correct'?'label':'button');
+   if(x.question_type==='multiple_correct'){b.className='option';const c=document.createElement('input');c.type='checkbox';c.checked=selected.includes(o.id);c.disabled=isSubmitted;c.addEventListener('change',()=>{const a=new Set(selections[x.id]||[]);c.checked?a.add(o.id):a.delete(o.id);selections[x.id]=[...a];});b.append(c,document.createTextNode(' '+o.id+'. '));addRich(b,o.text)}
+   else{b.type='button';b.className='option'+(selected===o.id?' selected':'');if(isSubmitted&&hasAnswer&&o.id===x.answer)b.classList.add('correct');if(isSubmitted&&selected===o.id&&selected!==x.answer)b.classList.add('incorrect');addRich(b,o.id+'. '+o.text);b.disabled=isSubmitted;b.addEventListener('click',()=>{selections[x.id]=o.id;render()})}
+   card.append(b);
+  });
+  const submit=document.createElement('button');submit.type='button';submit.textContent=isSubmitted?'Submitted':'Submit answer';submit.disabled=isSubmitted||(x.question_type==='integer'||x.question_type==='numerical'?!numericInputs[x.id]:x.question_type==='multiple_correct'?!selected.length:!selected);submit.addEventListener('click',()=>{submitted[x.id]=true;render()});card.append(submit);
+  if(isSubmitted){const result=document.createElement('div');result.className='answer';let outcome='';if(!hasAnswer)outcome='Answer unavailable in imported source. This attempt is not scored. ';else if(x.question_type==='multiple_correct'){const a=[...x.answer].sort().join(','),b=[...selected].sort().join(',');outcome=a===b?'Correct!':'Not quite. Correct options: '+x.answer.join(', ')+'. '}else if(x.question_type==='integer'||x.question_type==='numerical'){outcome='Numerical answer checking is unavailable because this source does not provide a verified answer. '}else outcome=(selected===x.answer?'Correct!':'Not quite. Correct answer: '+x.answer+'. ');result.append(document.createTextNode(outcome));addRich(result,x.explanation||'');card.append(result)}
+  const src=document.createElement('p');src.className='muted';src.textContent=x.source?.title||'Question source';card.append(src);
+  if(x.source?.url){const a=document.createElement('a');a.href=x.source.url;a.target='_blank';a.rel='noopener';a.textContent='Source information';card.append(a)}
+  el('questions').append(card);
+ });
+ if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([el('questions')]).catch(()=>{});
+}
+const paperChoice=el('paper-choice'),paperFrame=el('paper-frame'),openPaper=el('open-paper');
+function loadPaper(){paperFrame.src=paperChoice.value;openPaper.href=paperChoice.value}
+el('load-paper').addEventListener('click',loadPaper);
+paperChoice.addEventListener('change',loadPaper);
+['exam','subject','year','search'].forEach(id=>el(id).addEventListener('input',render));
+function setRows(rows,source){all=rows;bankSource=source;const years=[...new Set(all.map(x=>x.year).filter(Boolean))].sort((a,b)=>b-a);el('year').replaceChildren(new Option('All years',''));years.forEach(y=>el('year').append(new Option(y,y)));el('bank-status').textContent=source==='private'?'Private bank loaded on this device: '+all.length.toLocaleString()+' questions.':'Using built-in sample bank: '+all.length+' question.';render()}
+async function boot(){try{const saved=await readBank();if(saved?.length){setRows(saved,'private');return}}catch(e){el('bank-status').textContent='This browser does not support private local storage.'}fetch('data/questions.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>setRows(d,'built-in')).catch(()=>{el('questions').textContent='Could not load built-in question data.'})}
+el('import-bank').addEventListener('click',async()=>{const file=el('bank-file').files[0];if(!file){el('bank-status').textContent='Choose the extracted jee-pyq-extracted.json file first.';return}try{el('bank-status').textContent='Reading and preparing question bank…';const raw=JSON.parse(await file.text());const src=Array.isArray(raw)?raw:raw.questions;if(!Array.isArray(src))throw Error('JSON does not contain a questions array');const rows=src.map(normalizeExternal).filter(q=>q.question_text.trim());await saveBank(rows);setRows(rows,'private')}catch(e){el('bank-status').textContent='Import failed: '+e.message}});
+el('clear-bank').addEventListener('click',async()=>{await deleteBank();setRows([], 'built-in');fetch('data/questions.json').then(r=>r.json()).then(d=>setRows(d,'built-in'))});
+boot();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
