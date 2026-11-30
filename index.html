@@ -96,6 +96,80 @@ main{gap:14px}
 
 #mock-history{margin:24px auto;max-width:1120px}#mock-history[hidden],#mock-analysis[hidden]{display:none!important}.mock-analysis-stats,.mock-subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}.mock-analysis-stats .card,.mock-subject-grid .card{padding:14px}.mock-analysis-stats b{font-size:22px}.mock-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.mock-history-row p{margin:4px 0}.mock-review-question{padding:16px;margin:12px 0}.mock-review-option{padding:5px 0}.mock-review-question .question-rich{margin:12px 0}
 </style>
+
+<style id="jee-pre-coaching-app-redesign">
+:root{--coach-blue:#315da8;--coach-gold:#f5b83d;--coach-green:#21966d}
+body{padding-bottom:0;background:var(--bg)}
+.app-header{gap:18px;min-height:66px}
+.brand-mark{border-radius:10px;background:linear-gradient(145deg,#315da8,#4c83cb);box-shadow:0 5px 14px #315da833}
+.top-nav a{font-size:13px}
+.install-link{background:var(--panel)!important;border-color:var(--line)!important}
+.hero{min-height:220px!important;border:0!important;border-radius:22px!important;background:linear-gradient(112deg,#173a70 0%,#24579a 58%,#3679b8 100%)!important;color:#fff!important;box-shadow:0 16px 35px #163c702c!important}
+.hero .eyebrow{color:#ffcf68!important}
+.hero h2{max-width:650px;font-size:clamp(32px,5vw,48px)!important;letter-spacing:-.045em!important}
+.hero p{color:#e2edff!important;max-width:560px}
+.hero .hero-actions a:first-child{background:#ffc857;color:#192b46}
+.hero .hero-actions a:last-child{border-color:#ffffff75;color:#fff;background:#ffffff12}
+.hero-mark{color:#fff!important;opacity:.11!important}
+.home-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.home-tile{min-height:155px;border-radius:16px;padding:18px;background:var(--panel);box-shadow:0 7px 22px #0000000b}
+.home-tile .tile-icon{background:#315da81b;color:#5d8ed2}
+.home-tile b{font-size:15px}
+.section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 12px}
+.section-heading h2{margin:3px 0 0;font-size:21px;letter-spacing:-.035em}
+.section-kicker{font-size:10px;font-weight:850;letter-spacing:.16em;color:var(--accent)}
+.section-note{font-size:11px;color:var(--muted)}
+.subject-shortcuts{padding:5px 0}
+.subject-shortcut-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.subject-shortcut-grid button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-height:142px;padding:17px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 7px 22px #0000000b}
+.subject-shortcut-grid button:hover{border-color:var(--accent);transform:translateY(-2px)}
+.subject-symbol{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:#315da81b;color:var(--accent);font-size:20px;font-style:normal}
+.subject-shortcut-grid b{font-size:15px}
+.subject-shortcut-grid small{font-size:11px;color:var(--muted);font-weight:400}
+.subject-shortcut-grid i{margin-top:auto;color:var(--accent);font-size:11px;font-style:normal;font-weight:750}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat{padding:16px 18px;border-radius:15px}
+#test-launcher{border-top:3px solid var(--coach-gold)}
+#full-paper-solver{border-top:3px solid var(--coach-blue)}
+#topic-practice{border-top:3px solid var(--coach-green)}
+#test-launcher>h2,#full-paper-solver>h2,#topic-practice>h2{font-size:20px}
+#private-bank[hidden],#private-connection[hidden]{display:none!important}
+.mobile-bottom-nav{display:none}
+@media(max-width:760px){
+ body{padding-bottom:72px}
+ .app-header{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px}
+ .app-header .brand{flex:1}
+ .app-header .top-nav{display:none}
+ .app-header #download-apk{font-size:11px;padding:8px 9px}
+ .app-header #install-app{display:none}
+ .app-header #theme-toggle{font-size:11px;padding:8px 9px}
+ main{padding:16px 13px 34px;gap:13px}
+ .hero{min-height:0!important;padding:24px 19px!important;border-radius:18px!important}
+ .hero h2{font-size:33px!important}
+ .hero p{font-size:13px}
+ .hero-mark{right:3%;top:16%;font-size:85px!important}
+ .home-tiles{grid-template-columns:1fr;gap:9px}
+ .home-tile{min-height:0;padding:14px;display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:center}
+ .home-tile .tile-icon{grid-row:span 3}
+ .home-tile b,.home-tile small,.home-tile .tile-link{grid-column:2}
+ .home-tile .tile-link{margin-top:0}
+ .subject-shortcut-grid{grid-template-columns:1fr;gap:8px}
+ .subject-shortcut-grid button{min-height:0;display:grid;grid-template-columns:38px 1fr;column-gap:11px;padding:12px}
+ .subject-symbol{grid-row:span 3}
+ .subject-shortcut-grid small,.subject-shortcut-grid i{grid-column:2}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .stat{padding:11px 8px;min-width:0}
+ .stat strong{font-size:19px;overflow-wrap:anywhere}
+ .stat span{font-size:9px;line-height:1.2}
+ .section-heading h2{font-size:19px}
+ .mobile-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(4,1fr);left:0;right:0;bottom:0;z-index:500;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:var(--header);border-top:1px solid var(--line);box-shadow:0 -6px 24px #00000012}
+ .mobile-bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:10px;font-weight:700;text-decoration:none}
+ .mobile-bottom-nav a span{font-size:20px;line-height:1.2;color:var(--accent)}
+ #full-paper-solver,#topic-practice,#test-launcher{scroll-margin-top:12px}
+}
+@media(min-width:761px){.mobile-bottom-nav{display:none!important}}
+</style>
+
 </head>
 <body>
 <header class="app-header"><div class="brand"><div class="brand-mark">JP</div><div><h1>JEE PRE</h1><p>YOUR PERSONAL JEE WORKSPACE</p></div></div><nav class="top-nav"><a href="#dashboard">Dashboard</a><a href="#full-paper-solver">Full papers</a><a href="#topic-practice">Topic practice</a><a href="#question-bank" id="nav-question-bank">Practice questions</a></nav><a id="download-apk" class="install-link" href="https://github.com/echo-kernel/Jee-master-web/releases/download/android-latest/app-debug.apk">↓ Download Android APK</a><button id="install-app" type="button">Install web app</button><button id="theme-toggle" type="button" aria-label="Switch color theme">☀️ Light mode</button></header>
@@ -167,7 +241,31 @@ main{gap:14px}
 <footer>Question bank is being assembled in verified batches. Only questions checked against their source and answer key will be labelled verified. See the repository README for source and reuse policy.</footer>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" defer></script>
 <script>
-const mainNode=document.querySelector('main');const heroNode=document.createElement('section');heroNode.className='card hero';heroNode.innerHTML='<div class="eyebrow">JEE MAIN · JEE ADVANCED</div><h2>Prepare smarter.<br>Practice with purpose.</h2><p>Your focused workspace for previous-year questions, chapter-wise practice and full-paper attempts. Choose a topic and keep moving.</p><div class="hero-actions"><a href="#practice">Explore question bank</a><a href="#full-paper-solver">Open full papers</a></div><div class="hero-mark">∑</div>';mainNode.prepend(heroNode);const kids=[...mainNode.children];const statsNode=kids.find(x=>x.classList.contains('stats'));const testLauncherNode=document.getElementById('test-launcher');if(testLauncherNode&&statsNode)mainNode.insertBefore(testLauncherNode,statsNode);const bankNode=document.getElementById('private-bank');const practiceNode=document.getElementById('questions')?.closest('.card');const paperNode=document.getElementById('full-paper-solver');const sourceNode=document.getElementById('pyq-sources-title')?.closest('.card');const diagramNode=kids.find(x=>x.textContent.includes('Diagram support'));if(statsNode)mainNode.append(statsNode);if(practiceNode)mainNode.append(practiceNode);if(bankNode)mainNode.append(bankNode);if(paperNode)mainNode.append(paperNode);if(sourceNode)sourceNode.hidden=true;if(diagramNode)diagramNode.hidden=true;if(practiceNode){const h=practiceNode.querySelector('h2');if(h){h.id='practice';h.textContent='Question practice';}}if(bankNode){const h=bankNode.querySelector('h2');if(h)h.textContent='Optional local import';}
+const mainNode=document.querySelector('main');
+const heroNode=mainNode.querySelector('.hero');
+const tilesNode=mainNode.querySelector('.home-tiles');
+const statsNode=mainNode.querySelector('.stats');
+const testLauncherNode=document.getElementById('test-launcher');
+const paperNode=document.getElementById('full-paper-solver');
+const topicNode=document.getElementById('topic-practice');
+const practiceNode=document.getElementById('questions')?.closest('.card');
+const bankNode=document.getElementById('private-bank');
+const privateConnectionNode=document.getElementById('private-connection');
+const sourceNode=document.getElementById('pyq-sources-title')?.closest('.card');
+const diagramNode=[...mainNode.children].find(x=>x.textContent.includes('Diagram support'));
+if(heroNode){heroNode.querySelector('.eyebrow').textContent='JEE MAIN  ·  JEE ADVANCED';heroNode.querySelector('h2').innerHTML='Your next JEE rank<br>starts with today.';heroNode.querySelector('p').textContent='Learn concepts, practise real previous-year questions and build exam confidence—one focused session at a time.';heroNode.querySelector('.hero-actions').innerHTML='<a href="#topic-practice">Start learning</a><a href="#full-paper-solver">Explore PYQ papers</a>';heroNode.querySelector('.hero-mark').textContent='∑';}
+if(statsNode)statsNode.querySelectorAll('.stat span')[0].textContent='Questions in your bank';
+if(practiceNode){const h=practiceNode.querySelector('h2');if(h){h.id='practice';h.textContent='Practice questions';}}
+if(bankNode)bankNode.hidden=true;
+if(privateConnectionNode)privateConnectionNode.hidden=true;
+if(sourceNode)sourceNode.hidden=true;
+if(diagramNode)diagramNode.hidden=true;
+[heroNode,tilesNode,statsNode,testLauncherNode,paperNode,topicNode,practiceNode].filter(Boolean).forEach(n=>mainNode.appendChild(n));
+const quickSubjects=document.createElement('section');quickSubjects.className='subject-shortcuts';quickSubjects.innerHTML='<div class="section-heading"><div><span class="section-kicker">YOUR SUBJECTS</span><h2>Choose a subject</h2></div><span class="section-note">JEE Main + Advanced</span></div><div class="subject-shortcut-grid"><button type="button" data-subject="Physics"><span class="subject-symbol">Φ</span><b>Physics</b><small>Concepts & numericals</small><i>Start practice →</i></button><button type="button" data-subject="Chemistry"><span class="subject-symbol">⚗</span><b>Chemistry</b><small>Physical · Organic · Inorganic</small><i>Start practice →</i></button><button type="button" data-subject="Mathematics"><span class="subject-symbol">∑</span><b>Mathematics</b><small>Problems & problem solving</small><i>Start practice →</i></button></div>';
+if(tilesNode)mainNode.insertBefore(quickSubjects,statsNode||testLauncherNode||null);else mainNode.insertBefore(quickSubjects,statsNode||null);
+quickSubjects.querySelectorAll('button[data-subject]').forEach(btn=>btn.addEventListener('click',()=>{const picker=document.getElementById('topic-subject');if(picker){picker.value=btn.dataset.subject;picker.dispatchEvent(new Event('change',{bubbles:true}));}topicNode?.scrollIntoView({behavior:'smooth',block:'start'});}));
+const bottomNav=document.createElement('nav');bottomNav.className='mobile-bottom-nav';bottomNav.setAttribute('aria-label','Main navigation');bottomNav.innerHTML='<a href="#dashboard"><span>⌂</span>Home</a><a href="#topic-practice"><span>▦</span>Practice</a><a href="#full-paper-solver"><span>▤</span>PYQs</a><a href="#test-launcher"><span>◷</span>Mock</a>';
+document.body.appendChild(bottomNav);
 let all=[];const selections={},submitted={},numericInputs={};let bankSource='built-in',currentPage=0;const PAGE_SIZE=50;
 const el=id=>document.getElementById(id);
 const DB_NAME='jee-master-private-bank',STORE='questions';
