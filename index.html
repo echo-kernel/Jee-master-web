@@ -184,7 +184,7 @@ function safeFragment(raw){
   if(node.nodeType!==Node.ELEMENT_NODE)return;
   if(!allowedTags.has(node.tagName)){node.childNodes.forEach(n=>copy(n,parent));return}
   const out=document.createElement(node.tagName.toLowerCase());
-  if(node.tagName==='IMG'){try{const rawSrc=node.getAttribute('src')||'';const u=new URL(rawSrc,document.baseURI);const safeHttps=u.protocol==='https:';const safeData=/^data:image\\/(png|jpeg|gif|webp);base64,/i.test(rawSrc);if(!safeHttps&&!safeData)return;out.src=safeData?rawSrc:u.href;out.alt=(node.getAttribute('alt')||'Question figure').slice(0,200);out.loading='lazy';out.decoding='async';out.className='figure';out.referrerPolicy='no-referrer'}catch{return}}
+  if(node.tagName==='IMG'){try{const rawSrc=node.getAttribute('src')||'';const u=new URL(rawSrc,document.baseURI);const safeHttps=u.protocol==='https:';const safeData=/^data:image:/i.test(rawSrc);if(!safeHttps&&!safeData)return;out.src=safeData?rawSrc:u.href;out.alt=(node.getAttribute('alt')||'Question figure').slice(0,200);out.loading='lazy';out.decoding='async';out.className='figure';out.referrerPolicy='no-referrer'}catch{return}}
   node.childNodes.forEach(n=>copy(n,out));parent.append(out);
  }
  parsed.body.firstChild.childNodes.forEach(n=>copy(n,root));return root;
