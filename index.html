@@ -337,12 +337,11 @@ if(bankNode)bankNode.hidden=true;
 if(privateConnectionNode)privateConnectionNode.hidden=true;
 if(sourceNode)sourceNode.hidden=true;
 if(diagramNode)diagramNode.hidden=true;
-[heroNode,tilesNode,statsNode,testLauncherNode,paperNode,topicNode,practiceNode].filter(Boolean).forEach(n=>mainNode.appendChild(n));
+// Do not re-append page content here: initializeMultiPageLayout owns each page container.
 const quickSubjects=document.createElement('section');quickSubjects.className='subject-shortcuts';quickSubjects.innerHTML='<div class="section-heading"><div><span class="section-kicker">YOUR SUBJECTS</span><h2>Choose a subject</h2></div><span class="section-note">JEE Main + Advanced</span></div><div class="subject-shortcut-grid"><button type="button" data-subject="Physics"><span class="subject-symbol">Φ</span><b>Physics</b><small>Concepts & numericals</small><i>Start practice →</i></button><button type="button" data-subject="Chemistry"><span class="subject-symbol">⚗</span><b>Chemistry</b><small>Physical · Organic · Inorganic</small><i>Start practice →</i></button><button type="button" data-subject="Mathematics"><span class="subject-symbol">∑</span><b>Mathematics</b><small>Problems & problem solving</small><i>Start practice →</i></button></div>';
-if(tilesNode)mainNode.insertBefore(quickSubjects,statsNode||testLauncherNode||null);else mainNode.insertBefore(quickSubjects,statsNode||null);
+const homePage=document.getElementById('page-home');if(homePage)homePage.insertBefore(quickSubjects,statsNode||null);else mainNode.insertBefore(quickSubjects,statsNode||null);
 quickSubjects.querySelectorAll('button[data-subject]').forEach(btn=>btn.addEventListener('click',()=>{const picker=document.getElementById('topic-subject');if(picker){picker.value=btn.dataset.subject;picker.dispatchEvent(new Event('change',{bubbles:true}));}topicNode?.scrollIntoView({behavior:'smooth',block:'start'});}));
-const bottomNav=document.createElement('nav');bottomNav.className='mobile-bottom-nav';bottomNav.setAttribute('aria-label','Main navigation');bottomNav.innerHTML='<a href="#dashboard"><span>⌂</span>Home</a><a href="#topic-practice"><span>▦</span>Practice</a><a href="#full-paper-solver"><span>▤</span>PYQs</a><a href="#test-launcher"><span>◷</span>Mock</a>';
-document.body.appendChild(bottomNav);
+// The five-item mobile navigation is created by initializeMultiPageLayout().
 let all=[];const selections={},submitted={},numericInputs={};let bankSource='built-in',currentPage=0;const PAGE_SIZE=50;
 const bookmarkStoreKey='jee-pre-bookmarked-questions-v1';
 function readBookmarks(){try{const v=JSON.parse(localStorage.getItem(bookmarkStoreKey)||'[]');return new Set(Array.isArray(v)?v.map(String):[])}catch{return new Set()}}
