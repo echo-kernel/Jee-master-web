@@ -43,5 +43,137 @@
       "checked_by": "Independent mathematical solution against the original NTA paper image",
       "notes": "Question and option wording checked against original PDF pages 1–2. Answer derived mathematically; not labelled official-key verified."
     }
+  },
+  {
+    "id": "jee-pre-original-physics-001",
+    "exam": "JEE_MAIN",
+    "year": null,
+    "session": null,
+    "date": null,
+    "shift": null,
+    "paper": null,
+    "subject": "Physics",
+    "chapter": "Kinematics",
+    "topic": "Uniform acceleration",
+    "question_type": "single_correct",
+    "question_text": "A particle starts from rest and moves with constant acceleration 2 m s⁻². What distance does it cover in the first 5 seconds?",
+    "options": [
+      {
+        "id": "A",
+        "text": "10 m"
+      },
+      {
+        "id": "B",
+        "text": "20 m"
+      },
+      {
+        "id": "C",
+        "text": "25 m"
+      },
+      {
+        "id": "D",
+        "text": "50 m"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Using s = ut + ½at², with u = 0, a = 2 m s⁻² and t = 5 s: s = 0 + ½ × 2 × 25 = 25 m.",
+    "source": {
+      "title": "JEE PRE original practice question",
+      "url": null,
+      "page": null
+    },
+    "verification": {
+      "status": "answer_checked",
+      "checked_by": "Derived from standard kinematics equation",
+      "notes": "Original practice question; not a previous-year question."
+    }
+  },
+  {
+    "id": "jee-pre-original-chemistry-001",
+    "exam": "JEE_MAIN",
+    "year": null,
+    "session": null,
+    "date": null,
+    "shift": null,
+    "paper": null,
+    "subject": "Chemistry",
+    "chapter": "Atomic Structure",
+    "topic": "de Broglie wavelength",
+    "question_type": "single_correct",
+    "question_text": "If the speed of a non-relativistic particle is doubled while its mass remains unchanged, its de Broglie wavelength becomes:",
+    "options": [
+      {
+        "id": "A",
+        "text": "Doubled"
+      },
+      {
+        "id": "B",
+        "text": "Halved"
+      },
+      {
+        "id": "C",
+        "text": "Four times"
+      },
+      {
+        "id": "D",
+        "text": "Unchanged"
+      }
+    ],
+    "answer": "B",
+    "explanation": "The de Broglie wavelength is λ = h/(mv). With mass constant, doubling v makes λ half its original value.",
+    "source": {
+      "title": "JEE PRE original practice question",
+      "url": null,
+      "page": null
+    },
+    "verification": {
+      "status": "answer_checked",
+      "checked_by": "Derived from de Broglie relation",
+      "notes": "Original practice question; not a previous-year question."
+    }
+  },
+  {
+    "id": "jee-pre-original-maths-001",
+    "exam": "JEE_MAIN",
+    "year": null,
+    "session": null,
+    "date": null,
+    "shift": null,
+    "paper": null,
+    "subject": "Mathematics",
+    "chapter": "Quadratic Equations",
+    "topic": "Discriminant",
+    "question_type": "single_correct",
+    "question_text": "For which value of k does the quadratic equation x² − 6x + k = 0 have equal real roots?",
+    "options": [
+      {
+        "id": "A",
+        "text": "6"
+      },
+      {
+        "id": "B",
+        "text": "8"
+      },
+      {
+        "id": "C",
+        "text": "9"
+      },
+      {
+        "id": "D",
+        "text": "12"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Equal real roots require discriminant = 0. Here D = (−6)² − 4(1)(k) = 36 − 4k. Setting D = 0 gives k = 9.",
+    "source": {
+      "title": "JEE PRE original practice question",
+      "url": null,
+      "page": null
+    },
+    "verification": {
+      "status": "answer_checked",
+      "checked_by": "Derived using quadratic discriminant",
+      "notes": "Original practice question; not a previous-year question."
+    }
   }
 ]
