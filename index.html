@@ -4,11 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1020"><link rel="manifest" href="manifest.json"><title>JEE Master</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151e31;--line:#2b3852;--text:#f2f5ff;--muted:#a6b3ca;--accent:#78aaff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,Arial}header{padding:24px max(18px,calc((100% - 1000px)/2));background:#111a2c;border-bottom:1px solid var(--line)}h1{margin:0;font-size:28px}header p{margin:4px 0;color:var(--muted)}main{max-width:1000px;margin:22px auto;padding:0 16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}.stat strong{display:block;font-size:25px}.muted{color:var(--muted)}.filters{display:flex;gap:10px;flex-wrap:wrap}select,input,button{font:inherit;background:#0d1526;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}select,input{flex:1;min-width:145px}.question{margin-top:14px}.question h3{margin:0 0 12px}.option{display:block;padding:9px 11px;margin:7px 0;border:1px solid var(--line);border-radius:9px;text-align:left;width:100%}.option.selected{border-color:var(--accent);background:#1b3150}.option.correct{border-color:#31b77a;background:#123729}.option.incorrect{border-color:#e36b6b;background:#3b2026}.figure{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:8px}.tag{font-size:12px;color:#b9d4ff}.empty{text-align:center;padding:28px 12px}.answer{margin-top:10px;padding:10px;background:#0d1728;border-radius:8px}button{cursor:pointer;background:#20375a}button:disabled{opacity:.5}footer{max-width:1000px;margin:25px auto;padding:0 16px 30px;color:var(--muted);font-size:13px}@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats .card:last-child{grid-column:span 2}}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e31;--line:#2b3852;--text:#f2f5ff;--muted:#a6b3ca;--accent:#78aaff;--field:#0d1526;--header:#111a2c;--answer:#0d1728}
+body[data-theme="light"]{color-scheme:light;--bg:#f4f6fb;--panel:#fff;--line:#d7deea;--text:#172033;--muted:#5c687d;--accent:#245fc4;--field:#fff;--header:#e9eef7;--answer:#eef2f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,Arial}header{padding:18px max(18px,calc((100% - 1000px)/2));background:var(--header);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}h1{margin:0;font-size:28px}header p{margin:4px 0;color:var(--muted)}main{max-width:1000px;margin:22px auto;padding:0 16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}.stat strong{display:block;font-size:25px}.muted{color:var(--muted)}.filters{display:flex;gap:10px;flex-wrap:wrap}select,input,button{font:inherit;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}select,input{flex:1;min-width:145px}.question{margin-top:14px}.question h3{margin:0 0 12px}.option{display:block;padding:9px 11px;margin:7px 0;border:1px solid var(--line);border-radius:9px;text-align:left;width:100%;color:var(--text);text-decoration:none}.option.selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}.option.correct{border-color:#31b77a;background:#dff5e9;color:#123729}.option.incorrect{border-color:#e36b6b;background:#fae5e5;color:#572020}.figure{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:8px}.tag{font-size:12px;color:var(--muted)}.empty{text-align:center;padding:28px 12px}.answer{margin-top:10px;padding:10px;background:var(--answer);border-radius:8px}button{cursor:pointer;background:color-mix(in srgb,var(--accent) 20%,var(--panel))}button:disabled{opacity:.5}.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:16px 0;flex-wrap:wrap}footer{max-width:1000px;margin:25px auto;padding:0 16px 30px;color:var(--muted);font-size:13px}@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats .card:last-child{grid-column:span 2}header{padding:16px;align-items:flex-start}}
 </style></head>
 <body>
-<header><h1>JEE Master</h1><p>JEE Main + Advanced practice workspace</p></header>
+<header><div><h1>JEE Master</h1><p>JEE Main + Advanced practice workspace</p></div><button id="theme-toggle" type="button" aria-label="Switch color theme">☀️ Light mode</button></header>
 <main>
 <section class="card" id="full-paper-solver">
 <h2>Full paper solver · PDF mode</h2>
@@ -63,14 +64,15 @@
 <select id="exam"><option value="">All exams</option><option>JEE_MAIN</option><option>JEE_ADVANCED</option></select>
 <select id="subject"><option value="">All subjects</option><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select>
 <select id="year"><option value="">All years</option></select>
-<input id="search" placeholder="Search chapter or topic">
-</div><div id="questions" class="empty muted">Loading question bank…</div></section>
+<select id="chapter"><option value="">All chapters</option></select>
+<input id="search" placeholder="Search topic or question">
+</div><div id="questions" class="empty muted">Loading question bank…</div><div id="pager" class="pager" hidden><button id="prev-page" type="button">Previous</button><span id="page-info" class="muted"></span><button id="next-page" type="button">Next</button></div></section>
 <section class="card"><h2>Diagram support</h2><p class="muted">Questions can display original paper figures or clearly marked recreated diagrams. Each figure is linked to its source paper and page. Figures are not silently omitted when a question requires one.</p></section>
 </main>
 <footer>Question bank is being assembled in verified batches. Only questions checked against their source and answer key will be labelled verified. See the repository README for source and reuse policy.</footer>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" defer></script>
 <script>
-let all=[];const selections={},submitted={},numericInputs={};let bankSource='built-in';
+let all=[];const selections={},submitted={},numericInputs={};let bankSource='built-in',currentPage=0;const PAGE_SIZE=50;
 const el=id=>document.getElementById(id);
 const DB_NAME='jee-master-private-bank',STORE='questions';
 function openBank(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -104,12 +106,14 @@ function safeFragment(raw){
 }
 function addRich(parent,raw){parent.append(safeFragment(raw))}
 function render(){
- const exam=el('exam').value,subject=el('subject').value,year=el('year').value,q=el('search').value.toLowerCase();
- const rows=all.filter(x=>(!exam||x.exam===exam)&&(!subject||x.subject===subject)&&(!year||String(x.year)===year)&&(!q||[x.chapter,x.topic,x.question_text].join(' ').toLowerCase().includes(q)));
+ const exam=el('exam').value,subject=el('subject').value,year=el('year').value,chapter=el('chapter').value,q=el('search').value.toLowerCase();
+ const rows=all.filter(x=>(!exam||x.exam===exam)&&(!subject||x.subject===subject)&&(!year||String(x.year)===year)&&(!chapter||x.chapter===chapter)&&(!q||[x.chapter,x.topic,x.question_text].join(' ').toLowerCase().includes(q)));
+ const totalPages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));currentPage=Math.min(currentPage,totalPages-1);const start=currentPage*PAGE_SIZE;const visibleRows=rows.slice(start,start+PAGE_SIZE);
+ el('pager').hidden=rows.length<=PAGE_SIZE;el('page-info').textContent=rows.length?`Showing ${start+1}–${Math.min(start+PAGE_SIZE,rows.length)} of ${rows.length} · Page ${currentPage+1}/${totalPages}`:'';el('prev-page').disabled=currentPage===0;el('next-page').disabled=currentPage>=totalPages-1;
  el('count').textContent=all.length;el('verified').textContent=all.filter(x=>['verified','answer_checked'].includes(x.verification?.status)).length;
  if(!rows.length){el('questions').className='empty muted';el('questions').textContent=all.length?'No matching questions.':'No PYQs imported yet.';return}
  el('questions').className='';el('questions').replaceChildren();
- rows.slice(0,100).forEach((x,i)=>{
+ visibleRows.forEach((x,i)=>{
   const card=document.createElement('article');card.className='card question';
   const h=document.createElement('div');h.className='question-rich';addRich(h,x.question_text);card.append(h);
   const meta=document.createElement('div');meta.className='tag';meta.textContent=[x.exam,x.year,x.session,x.date,x.shift,x.paper?'Paper '+x.paper:'',x.subject,x.chapter,x.question_type,x.verification?.status].filter(Boolean).join(' · ');card.append(meta);
@@ -135,11 +139,14 @@ const paperChoice=el('paper-choice'),paperFrame=el('paper-frame'),openPaper=el('
 function loadPaper(){paperFrame.src=paperChoice.value;openPaper.href=paperChoice.value}
 el('load-paper').addEventListener('click',loadPaper);
 paperChoice.addEventListener('change',loadPaper);
-['exam','subject','year','search'].forEach(id=>el(id).addEventListener('input',render));
-function setRows(rows,source){all=rows;bankSource=source;const years=[...new Set(all.map(x=>x.year).filter(Boolean))].sort((a,b)=>b-a);el('year').replaceChildren(new Option('All years',''));years.forEach(y=>el('year').append(new Option(y,y)));el('bank-status').textContent=source==='private'?'Private bank loaded on this device: '+all.length.toLocaleString()+' questions.':'Using built-in sample bank: '+all.length+' question.';render()}
+['exam','subject','year','chapter','search'].forEach(id=>el(id).addEventListener('input',()=>{currentPage=0;render()}));
+el('prev-page').addEventListener('click',()=>{currentPage=Math.max(0,currentPage-1);render()});el('next-page').addEventListener('click',()=>{currentPage++;render()});
+function setRows(rows,source){all=rows;bankSource=source;currentPage=0;const years=[...new Set(all.map(x=>x.year).filter(Boolean))].sort((a,b)=>b-a);el('year').replaceChildren(new Option('All years',''));years.forEach(y=>el('year').append(new Option(y,y)));const chapters=[...new Set(all.map(x=>String(x.chapter||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));el('chapter').replaceChildren(new Option('All chapters',''));chapters.forEach(c=>el('chapter').append(new Option(c,c)));el('bank-status').textContent=source==='private'?'Private bank loaded on this device: '+all.length.toLocaleString()+' questions.':'Using built-in sample bank: '+all.length+' question.';render()}
 async function boot(){try{const saved=await readBank();if(saved?.length){setRows(saved,'private');return}}catch(e){el('bank-status').textContent='This browser does not support private local storage.'}fetch('data/questions.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>setRows(d,'built-in')).catch(()=>{el('questions').textContent='Could not load built-in question data.'})}
 el('import-bank').addEventListener('click',async()=>{const file=el('bank-file').files[0];if(!file){el('bank-status').textContent='Choose the extracted jee-pyq-extracted.json file first.';return}try{el('bank-status').textContent='Reading and preparing question bank…';const raw=JSON.parse(await file.text());const src=Array.isArray(raw)?raw:raw.questions;if(!Array.isArray(src))throw Error('JSON does not contain a questions array');const rows=src.map(normalizeExternal).filter(q=>q.question_text.trim());await saveBank(rows);setRows(rows,'private')}catch(e){el('bank-status').textContent='Import failed: '+e.message}});
 el('clear-bank').addEventListener('click',async()=>{await deleteBank();setRows([], 'built-in');fetch('data/questions.json').then(r=>r.json()).then(d=>setRows(d,'built-in'))});
+const themeKey='jee-master-theme';function applyTheme(t){document.body.dataset.theme=t;el('theme-toggle').textContent=t==='dark'?'☀️ Light mode':'🌙 Dark mode';document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#0b1020':'#f4f6fb'}
+let savedTheme='dark';try{savedTheme=localStorage.getItem(themeKey)||'dark'}catch{}applyTheme(savedTheme);el('theme-toggle').addEventListener('click',()=>{const next=document.body.dataset.theme==='dark'?'light':'dark';applyTheme(next);try{localStorage.setItem(themeKey,next)}catch{}});
 boot();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
