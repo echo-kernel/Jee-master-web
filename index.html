@@ -64,13 +64,13 @@ p{line-height:1.45;margin-top:7px;margin-bottom:7px}
 main{gap:14px}
 .card{line-height:1.45}
 .card p,.muted{line-height:1.45}
-.question-rich,.question-rich *{letter-spacing:normal!important;word-spacing:normal!important;line-height:1.45!important;white-space:normal}
-.question-rich{font-size:15px;line-height:1.45}
+.question-rich{font-size:15px;line-height:1.45;letter-spacing:normal;word-spacing:normal;white-space:normal}
 .question{padding:17px}
 .exam-qbody{line-height:1.4}
-.exam-qtext,.exam-qtext *{font-size:16px;line-height:1.45!important;letter-spacing:normal!important;word-spacing:normal!important;white-space:normal}
-.exam-option,.exam-option *{line-height:1.4!important;letter-spacing:normal!important;word-spacing:normal!important}
-.exam-option{padding:10px 12px;margin:8px 0}
+.exam-qtext{font-size:16px;line-height:1.45;letter-spacing:normal;word-spacing:normal;white-space:normal}
+.exam-option{line-height:1.4;letter-spacing:normal;word-spacing:normal;padding:10px 12px;margin:8px 0}
+/* Do not force font/line/white-space styles onto MathJax's internal glyph layout. */
+.question-rich mjx-container,.exam-qtext mjx-container,.exam-option mjx-container{font-size:inherit!important;line-height:normal!important;white-space:nowrap!important;vertical-align:middle}
 .exam-qbody{padding:18px 22px}
 #install-app{white-space:nowrap;background:#6579ed;color:#fff;border:1px solid #6579ed;padding:9px 13px;border-radius:10px;font-size:12px;font-weight:750}
 #update-app{white-space:nowrap;background:#1f8b68;color:#fff;border:1px solid #1f8b68;padding:9px 13px;border-radius:10px;font-size:12px;font-weight:750}#update-app[hidden]{display:none!important}.native-app #download-apk,.native-app #install-app{display:none!important}
@@ -401,7 +401,7 @@ const allowedTags=new Set(['P','BR','DIV','SPAN','B','STRONG','I','EM','U','SUP'
 function safeFragment(raw){
  const parsed=new DOMParser().parseFromString('<div>'+String(raw||'')+'</div>','text/html'),root=document.createDocumentFragment();
  function copy(node,parent){
-  if(node.nodeType===Node.TEXT_NODE){const value=node.nodeValue.replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g,' ').replace(/[\t\r\n ]+/g,' ');if(value)parent.append(document.createTextNode(value));return}
+  if(node.nodeType===Node.TEXT_NODE){const value=node.nodeValue.replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g,' ').replace(/[\t\r\n ]+/g,' ').replace(/(\d[\d.,]*)(?:\s+)(?=(?:μ|µ|Ω|°|℃|℉|mH\b|μF\b|µF\b|k?Ω\b|J\/[°]?C\b|J\/K\b|W\b|V\b|A\b|Pa\b|N\b|kg\b|cm\b|mm\b|km\b|Hz\b|s\b))/giu,'$1\\u00a0').replace(/([μµ])\s+(?=F\b)/g,'$1\\u00a0').replace(/°\s+(?=C\b)/gi,'°\\u00a0');if(value)parent.append(document.createTextNode(value));return}
   if(node.nodeType!==Node.ELEMENT_NODE)return;
   if(!allowedTags.has(node.tagName)){node.childNodes.forEach(n=>copy(n,parent));return}
   if(node.tagName==='BR'&&parent.lastChild?.nodeName==='BR')return;
@@ -726,7 +726,7 @@ const allowedTags=new Set(['P','BR','DIV','SPAN','B','STRONG','I','EM','U','SUP'
 function safeFragment(raw){
  const parsed=new DOMParser().parseFromString('<div>'+String(raw||'')+'</div>','text/html'),root=document.createDocumentFragment();
  function copy(node,parent){
-  if(node.nodeType===Node.TEXT_NODE){const value=node.nodeValue.replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g,' ').replace(/[\t\r\n ]+/g,' ');if(value)parent.append(document.createTextNode(value));return}
+  if(node.nodeType===Node.TEXT_NODE){const value=node.nodeValue.replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g,' ').replace(/[\t\r\n ]+/g,' ').replace(/(\d[\d.,]*)(?:\s+)(?=(?:μ|µ|Ω|°|℃|℉|mH\b|μF\b|µF\b|k?Ω\b|J\/[°]?C\b|J\/K\b|W\b|V\b|A\b|Pa\b|N\b|kg\b|cm\b|mm\b|km\b|Hz\b|s\b))/giu,'$1\\u00a0').replace(/([μµ])\s+(?=F\b)/g,'$1\\u00a0').replace(/°\s+(?=C\b)/gi,'°\\u00a0');if(value)parent.append(document.createTextNode(value));return}
   if(node.nodeType!==Node.ELEMENT_NODE)return;
   if(!allowedTags.has(node.tagName)){node.childNodes.forEach(n=>copy(n,parent));return}
   if(node.tagName==='BR'&&parent.lastChild?.nodeName==='BR')return;
@@ -990,7 +990,7 @@ const allowedTags=new Set(['P','BR','DIV','SPAN','B','STRONG','I','EM','U','SUP'
 function safeFragment(raw){
  const parsed=new DOMParser().parseFromString('<div>'+String(raw||'')+'</div>','text/html'),root=document.createDocumentFragment();
  function copy(node,parent){
-  if(node.nodeType===Node.TEXT_NODE){const value=node.nodeValue.replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g,' ').replace(/[\t\r\n ]+/g,' ');if(value)parent.append(document.createTextNode(value));return}
+  if(node.nodeType===Node.TEXT_NODE){const value=node.nodeValue.replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g,' ').replace(/[\t\r\n ]+/g,' ').replace(/(\d[\d.,]*)(?:\s+)(?=(?:μ|µ|Ω|°|℃|℉|mH\b|μF\b|µF\b|k?Ω\b|J\/[°]?C\b|J\/K\b|W\b|V\b|A\b|Pa\b|N\b|kg\b|cm\b|mm\b|km\b|Hz\b|s\b))/giu,'$1\\u00a0').replace(/([μµ])\s+(?=F\b)/g,'$1\\u00a0').replace(/°\s+(?=C\b)/gi,'°\\u00a0');if(value)parent.append(document.createTextNode(value));return}
   if(node.nodeType!==Node.ELEMENT_NODE)return;
   if(!allowedTags.has(node.tagName)){node.childNodes.forEach(n=>copy(n,parent));return}
   if(node.tagName==='BR'&&parent.lastChild?.nodeName==='BR')return;
