@@ -73,7 +73,7 @@ main{gap:14px}
 .exam-option{padding:10px 12px;margin:8px 0}
 .exam-qbody{padding:18px 22px}
 #install-app{white-space:nowrap;background:#6579ed;color:#fff;border:1px solid #6579ed;padding:9px 13px;border-radius:10px;font-size:12px;font-weight:750}
-#update-app{white-space:nowrap;background:#1f8b68;color:#fff;border:1px solid #1f8b68;padding:9px 13px;border-radius:10px;font-size:12px;font-weight:750}#update-app[hidden]{display:none!important}
+#update-app{white-space:nowrap;background:#1f8b68;color:#fff;border:1px solid #1f8b68;padding:9px 13px;border-radius:10px;font-size:12px;font-weight:750}#update-app[hidden]{display:none!important}.native-app #download-apk,.native-app #install-app{display:none!important}
 @media(max-width:760px){#install-app{margin-left:auto}.app-header{gap:8px}}
 </style>
 
@@ -463,6 +463,7 @@ window.addEventListener('appinstalled',()=>{el('install-app').textContent='App i
  const b=document.getElementById('update-app');
  const native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
  if(!native||!b)return;
+ document.body.classList.add('native-app');
  b.hidden=false;b.textContent='Checking updates…';
  let apkUrl='';
  try{
