@@ -137,42 +137,42 @@ function subjectName(s){const v=String(s||'').toLowerCase();return v==='mathemat
 function normalizeExternal(q,i){
  const opts=Array.isArray(q.options)?q.options.map((o,j)=>({id:String(o.identifier??o.id??String.fromCharCode(65+j)),text:String(o.content??o.text??'')})):[];
  const corr=Array.isArray(q.correct_options)?q.correct_options.map(String):[];
- const type=String(q.type||'').toLowerCase();
- let answer=null;
+ const type=String(q.type||q.question_type||'').toLowerCase();
+ let answer=q.answer??null;
  if(type==='mcq'&&corr.length===1)answer=corr[0];
  else if(type==='mcqm'&&corr.length)answer=corr;
- const paper=String(q.paperTitle||q.paper_title||q.paper_name||q.paperName||'');
- const rawExam=String(q.exam||q.exam_type||q.examType||q.exam_name||q.paperTitle||q.paper_title||q.paper_name||'').toLowerCase();
- const exam=rawExam.includes('advanced')?'JEE_ADVANCED':'JEE_MAIN';
+ const paper=String(q.paperTitle||q.paper_title||q.paper_name||q.paperName||q.source?.title||q.source_title||'');
+ const tags=[q.tags,q.tag,q.metadata,q.exam_tag,q.paper_tag].flatMap(v=>Array.isArray(v)?v:[v]).filter(Boolean).join(' · ');
+ const meta=[q.exam,q.exam_type,q.examType,q.exam_name,q.title,q.name,paper,tags].filter(Boolean).join(' · ');
+ const rawExam=meta.toLowerCase();
+ const exam=/advanced|jee\\s*adv/i.test(rawExam)?'JEE_ADVANCED':'JEE_MAIN';
  const rawDate=String(q.examDate||q.exam_date||q.date||q.examDateString||'');
- const titleDate=paper.match(/(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:[\\s,-]+(20\\d{2}))?/i);
- const titleYear=paper.match(/\\b(20\\d{2})\\b/);
- let date=rawDate||null,dateYear=null,dateMonth=null,dateHour=null;
- const iso=rawDate.match(/(20\\d{2})[-/](\\d{1,2})[-/](\\d{1,2})/);
- const dmy=rawDate.match(/(\\d{1,2})[-/](\\d{1,2})[-/](20\\d{2})/);
- const named=rawDate.match(/(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)[\\s,-]+(20\\d{2})/i)||titleDate;
- const timeMatch=rawDate.match(/(?:T|\\s)(\\d{1,2}):(\\d{2})/);
- if(timeMatch)dateHour=Number(timeMatch[1]);
- if(iso){dateYear=Number(iso[1]);dateMonth=Number(iso[2])}
- else if(dmy){dateYear=Number(dmy[3]);dateMonth=Number(dmy[2])}
- else if(named){dateYear=Number(named[3]||(titleYear&&titleYear[1]));dateMonth=new Date(named[2]+' 1, 2000').getMonth()+1}
- else if(titleYear)dateYear=Number(titleYear[1]);
- if(!date&&titleDate)date=titleDate[0]+(titleYear?' '+titleYear[1]:'');
- const year=Number(q.year||q.exam_year||dateYear)||null;
- const rawSession=String(q.session||q.session_name||q.sessionName||q.month||q.attempt||'');
- let session=/jan/i.test(rawSession)?'January':/apr/i.test(rawSession)?'April':rawSession;
- if(!session&&exam==='JEE_MAIN'&&dateMonth===1)session='January';
- if(!session&&exam==='JEE_MAIN'&&dateMonth===4)session='April';
- const titleShift=paper.match(/(morning|evening|afternoon)\\s*shift|shift\\s*[-:]?\\s*(\\d+)/i);
- const explicitShift=String(q.shift??q.shift_no??q.shiftNumber??q.shift_name??'');
+ const rawMeta=meta+' · '+rawDate;
+ const yearMatch=rawMeta.match(/\\b(20\\d{2})\\b/);
+ const year=Number(q.year||q.exam_year||(yearMatch&&yearMatch[1]))||null;
+ const monthMatch=rawMeta.match(/\\b(January|Jan|February|Feb|March|Mar|April|Apr|May|June|Jun|July|Jul|August|Aug|September|Sep|October|Oct|November|Nov|December|Dec)\\b/i);
+ const monthName=monthMatch?monthMatch[1].toLowerCase():'';
+ let session=String(q.session||q.session_name||q.sessionName||q.month||q.attempt||'');
+ if(!session&&/jan/.test(monthName))session='January';
+ if(!session&&/apr/.test(monthName))session='April';
+ if(!session&&/jan/i.test(rawMeta))session='January';
+ if(!session&&/apr/i.test(rawMeta))session='April';
+ const dateTime=rawDate.match(/(20\\d{2})[-/](\\d{1,2})[-/](\\d{1,2})(?:[ T](\\d{1,2}):(\\d{2}))?/);
+ const dateNamed=rawMeta.match(/(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:[\\s,-]+(20\\d{2}))?/i);
+ let date=rawDate||null,hour=null;
+ if(dateTime){date=dateTime[1]+'-'+dateTime[2].padStart(2,'0')+'-'+dateTime[3].padStart(2,'0');hour=Number(dateTime[4]);if(!session&&dateTime[2]==='01')session='January';if(!session&&dateTime[2]==='04')session='April'}
+ else if(dateNamed){const m=new Date(dateNamed[2]+' 1, 2000').getMonth()+1;date=dateNamed[0]+(dateNamed[3]?' '+dateNamed[3]:'');if(!session&&m===1)session='January';if(!session&&m===4)session='April'}
+ const shiftText=String(q.shift??q.shift_no??q.shiftNumber??q.shift_name??'');
+ const shiftMeta=rawMeta+' '+shiftText;
  let shift=null;
- if(/evening|afternoon/i.test(paper)||/evening|afternoon/i.test(explicitShift)||/shift\\s*2/i.test(explicitShift)||titleShift?.[2]==='2')shift='2';
- else if(/morning/i.test(paper)||/morning/i.test(explicitShift)||/shift\\s*1/i.test(explicitShift)||titleShift?.[2]==='1')shift='1';
- else if(explicitShift)shift=explicitShift.replace(/[^0-9]/g,'')||explicitShift;
- else if(dateHour!==null)shift=dateHour>=12?'2':dateHour>=6?'1':null;
+ if(/evening|afternoon/i.test(shiftMeta)||/shift\\s*2\\b/i.test(shiftMeta))shift='Shift 2';
+ else if(/morning/i.test(shiftMeta)||/shift\\s*1\\b/i.test(shiftMeta))shift='Shift 1';
+ else if(hour!==null)shift=hour>=12?'Shift 2':'Shift 1';
+ else if(shiftText)shift=/^\\d+$/.test(shiftText.trim())?'Shift '+shiftText.trim():shiftText;
  const rawPaper=q.paper??q.paper_no??q.paperNumber??q.paper_number??'';
- const paperNo=rawPaper===''?(/paper\\s*2/i.test(paper)?'2':/paper\\s*1/i.test(paper)?'1':null):String(rawPaper).replace(/[^0-9]/g,'');
- return {id:'external-'+String(q.question_id||q.id||i),exam,year,session:session||null,date:date||null,shift,paper:paperNo,subject:subjectName(q.subject),chapter:String(q.chapter||q.chpaterGroup||q.chapter_name||''),topic:String(q.topic||q.topic_name||''),question_type:type==='mcqm'?'multiple_correct':type==='integer'?'integer':'single_correct',question_text:String(q.question_text??q.question??''),options:opts,answer,explanation:String(q.explanation||''),source:{title:paper||'Imported JEE question',url:'https://github.com/HostServer001/jee_mains_pyqs_data_base',page:null},verification:{status:answer?'unverified':'needs_review',notes:answer?'Imported answer; not independently verified.':'Source answer is missing; practice only, not scoreable.'},_sourceType:type,_sourceImages:!!q.isImgQuestion};
+ const paperNo=rawPaper!==''?String(rawPaper).replace(/[^0-9]/g,''):(/paper\\s*2/i.test(rawMeta)?'2':/paper\\s*1/i.test(rawMeta)?'1':null);
+ const subj=q.subject||q.subject_name||'Unknown';
+ return {id:'external-'+String(q.question_id||q.id||i),exam,year,session:session||null,date,shift,paper:paperNo,subject:subjectName(subj),chapter:String(q.chapter||q.chpaterGroup||q.chapter_name||q.chapterName||''),topic:String(q.topic||q.topic_name||q.topicName||''),question_type:type==='mcqm'?'multiple_correct':type==='integer'?'integer':(q.question_type||'single_correct'),question_text:String(q.question_text??q.question??''),options:opts,answer,explanation:String(q.explanation||''),source:{title:paper||String(q.source?.title||'Imported JEE question'),url:q.source?.url||null,page:q.source?.page??null},verification:q.verification||{status:answer?'unverified':'needs_review',notes:answer?'Imported answer; not independently verified.':'Source answer is missing; practice only, not scoreable.'},_sourceType:type,_sourceImages:!!q.isImgQuestion};
 }
 const allowedTags=new Set(['P','BR','DIV','SPAN','B','STRONG','I','EM','U','SUP','SUB','UL','OL','LI','TABLE','TBODY','TR','TD','TH','IMG']);
 const imageHosts=new Set(['app-content.cdn.examgoal.net','imagex.cdn.examgoal.net','gateclass.static.cdn.examgoal.net','gateclass.cdn.examgoal.net']);
