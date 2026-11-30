@@ -356,7 +356,8 @@ async function readBank(){const db=await openBank();const rows=await new Promise
 async function deleteBank(){const db=await openBank();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete('all');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
 function subjectName(s){const v=String(s||'').trim().toLowerCase().replace(/[_-]+/g,' ');if(/^(physics|phy)$/.test(v))return 'Physics';if(/^(chemistry|chem)$/.test(v))return 'Chemistry';if(/^(mathematics|maths|math|mathematical)$/.test(v))return 'Mathematics';return s||'Unknown'}
 function normalizeExternal(q,i){
- const opts=Array.isArray(q.options)?q.options.map((o,j)=>({id:String(o.identifier??o.id??String.fromCharCode(65+j)),text:(()=>{const v=o.content??o.text??'';return typeof v==='object'?(v.html??v.content??v.text??''):String(v)})()})):[];
+ q=q||{};
+ const opts=Array.isArray(q.options)?q.options.map((o,j)=>{o=o||{};return {id:String(o.identifier??o.id??String.fromCharCode(65+j)),text:(()=>{const v=o.content??o.text??'';return typeof v==='object'?(v.html??v.content??v.text??''):String(v)})()}}):[];
  const corr=Array.isArray(q.correct_options)?q.correct_options.map(String):[];
  const type=String(q.type||q.question_type||'').toLowerCase();
  let answer=q.answer??null;
