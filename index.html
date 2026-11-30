@@ -197,10 +197,7 @@ function render(){
  });
  if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([el('questions')]).catch(()=>{});
 }
-const paperChoice=el('paper-choice'),paperFrame=el('paper-frame'),openPaper=el('open-paper');
-function loadPaper(){paperFrame.src=paperChoice.value;openPaper.href=paperChoice.value}
-el('load-paper').addEventListener('click',loadPaper);
-paperChoice.addEventListener('change',loadPaper);
+// Full-paper practice uses tagged question records; PDF links are not part of the test flow.
 ['exam','subject','year','session-filter','shift-filter','chapter','topic-filter','paper-filter','search'].forEach(id=>el(id).addEventListener('input',()=>{currentPage=0;render()}));
 el('prev-page').addEventListener('click',()=>{currentPage=Math.max(0,currentPage-1);render()});el('next-page').addEventListener('click',()=>{currentPage++;render()});
 function fillSelect(id,label,values){const node=el(id);if(!node)return;node.replaceChildren(new Option(label,''));values.forEach(v=>node.append(new Option(v,v)))}
