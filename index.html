@@ -93,6 +93,18 @@ main{gap:14px}
 .bookmark-question{padding:6px 10px;font-size:12px;border-radius:9px}
 .bookmark-question[aria-pressed="true"]{background:#fff4d6;border-color:#e4b84e;color:#704f00}
 #mock-history{margin:24px auto;max-width:1120px}#mock-history[hidden],#mock-analysis[hidden]{display:none!important}.mock-analysis-stats,.mock-subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}.mock-analysis-stats .card,.mock-subject-grid .card{padding:14px}.mock-analysis-stats b{font-size:22px}.mock-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.mock-history-row p{margin:4px 0}.mock-review-question{padding:16px;margin:12px 0}.mock-review-option{padding:5px 0}.mock-review-question .question-rich{margin:12px 0}
+#study-dashboard{margin:24px auto;max-width:1120px;display:grid;grid-template-columns:1fr;gap:16px}
+.study-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.study-stat{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.study-stat b{font-size:22px;display:block;margin-bottom:4px}
+.study-progress{height:9px;background:var(--line);border-radius:20px;overflow:hidden;margin:10px 0}
+.study-progress span{display:block;height:100%;background:var(--coach-green);border-radius:20px}
+.study-list-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.study-list-row:last-child{border-bottom:0}
+.study-list-row small{display:block;color:var(--muted);margin-top:3px}
+.study-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#study-dashboard input{max-width:110px}
+@media(max-width:600px){.study-list-row{align-items:flex-start;flex-direction:column}}
 </style>
 
 <style id="jee-pre-coaching-app-redesign">
@@ -213,6 +225,19 @@ body{padding-bottom:0;background:var(--bg)}
 <p class="muted">Each mock randomly selects 25 JEE Main PYQs per subject (75 total), with a 180-minute timer. Start again to generate a different paper.</p>
 <div class="filters"><select id="test-duration"><option value="180">180 minutes · Full JEE Main mock</option></select><button id="start-test" type="button">Generate random 75-question mock</button></div>
 <p class="muted" id="test-ready">Uses JEE Main PYQs from all available years, not your current chapter filters.</p>
+</section>
+<section class="card" id="chapter-test">
+<h2>Chapter-wise test</h2>
+<p class="muted">Choose a subject, chapter and number of questions. JEE PRE will randomly select questions from that chapter and open the CBT test.</p>
+<div class="filters">
+<select id="chapter-test-exam"><option value="">All exams</option><option value="JEE_MAIN">JEE Main</option><option value="JEE_ADVANCED">JEE Advanced</option></select>
+<select id="chapter-test-subject"><option value="">Select subject</option><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select>
+<select id="chapter-test-chapter"><option value="">Select chapter</option></select>
+<select id="chapter-test-count"><option value="10">10 questions</option><option value="15">15 questions</option><option value="20" selected>20 questions</option><option value="30">30 questions</option><option value="0">All available</option></select>
+<select id="chapter-test-duration"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option></select>
+<button id="start-chapter-test" type="button" disabled>Start chapter test</button>
+</div>
+<p id="chapter-test-status" class="muted">Select subject and chapter. Questions are selected randomly from the loaded bank.</p>
 </section>
 <section class="card"><h2>Diagram support</h2><p class="muted">Questions can display original paper figures or clearly marked recreated diagrams. Each figure is linked to its source paper and page. Figures are not silently omitted when a question requires one.</p></section>
 
@@ -418,6 +443,26 @@ function startTest(){
  startPracticeSession(examPaper,'JEE Main Mock Test · Random 75 PYQs',180);
  el('test-ready').textContent='Fresh random paper generated: 25 Physics + 25 Chemistry + 25 Mathematics PYQs · 180 minutes. Start again for a different set.';
 }
+function updateChapterTestOptions(){
+ const exam=el('chapter-test-exam').value,sub=el('chapter-test-subject').value;
+ const chapters=[...new Set(all.filter(q=>(!exam||q.exam===exam)&&(!sub||q.subject===sub)).map(q=>String(q.chapter||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ fillSelect('chapter-test-chapter','Select chapter',chapters);
+ updateChapterTestStatus();
+}
+function updateChapterTestStatus(){
+ const exam=el('chapter-test-exam').value,sub=el('chapter-test-subject').value,chapter=el('chapter-test-chapter').value;
+ const rows=all.filter(q=>(!exam||q.exam===exam)&&(!sub||q.subject===sub)&&(!chapter||q.chapter===chapter)&&q.question_text);
+ el('chapter-test-status').textContent=chapter?(rows.length+' questions available in this chapter. The test will randomly select the requested number.'):'Select subject and chapter to see available questions.';
+ el('start-chapter-test').disabled=!(sub&&chapter&&rows.length);
+}
+function startChapterTest(){
+ const exam=el('chapter-test-exam').value,sub=el('chapter-test-subject').value,chapter=el('chapter-test-chapter').value,count=Number(el('chapter-test-count').value),duration=Number(el('chapter-test-duration').value);
+ const pool=all.filter(q=>(!exam||q.exam===exam)&&q.subject===sub&&q.chapter===chapter&&q.question_text&&String(q.question_text).trim());
+ if(!pool.length){updateChapterTestStatus();return}
+ if(count&&pool.length<count){el('chapter-test-status').textContent='Only '+pool.length+' questions are available. Choose a smaller test size or import more tagged questions.';return}
+ const rows=shuffleRows(pool).slice(0,count||pool.length);
+ startPracticeSession(rows,'Chapter Test · '+sub+' · '+chapter,duration);
+}
 function updateClock(){const m=Math.floor(testSeconds/60),s=testSeconds%60;el('exam-clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');el('exam-clock').style.color=testSeconds<300?'#b42318':'#182b49';}
 function testStatus(i){const a=testAnswers[testRows[i].id],has=a!==undefined&&a!==''&&!(Array.isArray(a)&&!a.length),rev=!!testReview[i];return has&&rev?'both':has?'answered':rev?'review':'blank';}
 function renderExam(){const q=testRows[testIndex];if(!q)return;el('exam-top-title').textContent=testModeTitle|| (q.exam==='JEE_ADVANCED'?'JEE Advanced Practice Test':'JEE Main Practice Test');el('exam-progress').textContent='Question '+(testIndex+1)+' of '+testRows.length;el('exam-q-number').textContent='Question No. '+(testIndex+1);el('exam-section-label').textContent=q.subject||'Other';el('exam-q-type').textContent=({single_correct:'Single Correct',multiple_correct:'Multiple Correct',integer:'Numerical Answer',numerical:'Numerical Answer'})[q.question_type]||'Question';el('exam-question').replaceChildren();addRich(el('exam-question'),q.question_text||'');addQuestionImages(el('exam-question'),q);const meta=document.createElement('div');meta.style.cssText='font-size:12px;color:#68758a;margin:0 0 15px';meta.textContent=[q.year,q.chapter,q.topic].filter(Boolean).join(' · ');el('exam-question').prepend(meta);if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([el('exam-question')]).catch(()=>{});const area=el('exam-answer-area');area.replaceChildren();const selected=testAnswers[q.id];if(q.question_type==='integer'||q.question_type==='numerical'){const inp=document.createElement('input');inp.className='exam-numeric';inp.placeholder='Enter numerical answer';inp.inputMode='decimal';inp.value=selected??'';inp.addEventListener('input',()=>testAnswers[q.id]=inp.value);area.append(inp)}else (q.options||[]).forEach(o=>{const lab=document.createElement('label');lab.className='exam-option'+((Array.isArray(selected)?selected.includes(o.id):selected===o.id)?' chosen':'');const input=document.createElement('input');input.type=q.question_type==='multiple_correct'?'checkbox':'radio';input.name='exam-answer';input.checked=Array.isArray(selected)?selected.includes(o.id):selected===o.id;input.addEventListener('change',()=>{if(q.question_type==='multiple_correct'){const set=new Set(testAnswers[q.id]||[]);input.checked?set.add(o.id):set.delete(o.id);testAnswers[q.id]=[...set]}else testAnswers[q.id]=o.id;renderExam()});lab.append(input);const textNode=document.createElement('span');textNode.textContent=o.id+'. ';lab.append(textNode);addRich(lab,o.text);area.append(lab)});el('exam-subject-tabs').replaceChildren();testSubjects.forEach(s=>{const b=document.createElement('button');b.textContent=s;b.className=q.subject===s?'active':'';b.addEventListener('click',()=>{const idx=testRows.findIndex((x,i)=>x.subject===s&&i>testIndex);const first=testRows.findIndex(x=>x.subject===s);testIndex=idx>=0?idx:first>=0?first:testIndex;renderExam()});el('exam-subject-tabs').append(b)});el('exam-palette').replaceChildren();testRows.forEach((x,i)=>{const b=document.createElement('button');b.textContent=i+1;b.className=testStatus(i)+(i===testIndex?' current':'');b.addEventListener('click',()=>{testIndex=i;renderExam()});el('exam-palette').append(b)});el('exam-review').textContent=testReview[testIndex]?'Unmark Review & Next':'Mark for Review & Next';el('exam-prev').disabled=testIndex===0;typesetQuestionMath(el('exam-question'));typesetQuestionMath(area);}
@@ -451,9 +496,39 @@ function showAttemptAnalysis(attempt,index=0){
 }
 function exportMockHistory(){const attempts=readAttempts();if(!attempts.length){alert('There are no saved mock attempts to export yet.');return}const payload={app:'JEE PRE',format:1,exportedAt:new Date().toISOString(),attempts};const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='jee-pre-mock-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function importMockHistory(file){if(!file)return;try{const data=JSON.parse(await file.text());const incoming=Array.isArray(data)?data:data?.attempts;if(!Array.isArray(incoming))throw Error('Backup file does not contain a valid attempts list.');const valid=incoming.filter(a=>a&&a.id!==undefined&&Array.isArray(a.questions)&&typeof a.date==='string');if(!valid.length)throw Error('No valid mock attempts were found in this backup.');const existing=readAttempts(),seen=new Set(existing.map(a=>String(a.id))),merged=[...existing];valid.forEach(a=>{if(!seen.has(String(a.id))){merged.push(a);seen.add(String(a.id))}});merged.sort((a,b)=>new Date(b.date)-new Date(a.date));localStorage.setItem(attemptStoreKey,JSON.stringify(merged.slice(0,30)));renderAttemptHistory();alert('Backup restored. '+(merged.length-existing.length)+' new attempt(s) added. Existing attempts were kept.')}catch(e){alert('Could not restore backup: '+e.message)}}
+function renderStudyDashboard(panel,attempts){
+ let dash=panel.querySelector('#study-dashboard');
+ if(!dash){dash=document.createElement('section');dash.id='study-dashboard';panel.insertBefore(dash,panel.querySelector('#mock-analysis'))}
+ dash.replaceChildren();
+ const today=new Date().toDateString(),todayAttempts=attempts.filter(a=>new Date(a.date).toDateString()===today);
+ const done=todayAttempts.reduce((n,a)=>n+(a.questions||[]).filter(q=>answerHasValue(q.userAnswer)).length,0);
+ const goalKey='jee-pre-daily-question-goal-v1';let goal=40;try{goal=Math.max(1,Number(localStorage.getItem(goalKey))||40)}catch{}
+ const daily=document.createElement('section');daily.className='card';const h=document.createElement('h3');h.textContent='Daily practice goal';daily.append(h);
+ const info=document.createElement('p');info.className='muted';info.textContent=done+' / '+goal+' questions attempted today';daily.append(info);
+ const bar=document.createElement('div');bar.className='study-progress';const fill=document.createElement('span');fill.style.width=Math.min(100,done/goal*100)+'%';bar.append(fill);daily.append(bar);
+ const controls=document.createElement('div');controls.className='study-actions';const inp=document.createElement('input');inp.type='number';inp.min='1';inp.max='500';inp.value=String(goal);inp.setAttribute('aria-label','Daily question goal');const save=document.createElement('button');save.type='button';save.textContent='Set goal';save.addEventListener('click',()=>{const v=Math.max(1,Math.min(500,Number(inp.value)||40));try{localStorage.setItem(goalKey,String(v))}catch{}renderAttemptHistory()});controls.append(inp,save);daily.append(controls);dash.append(daily);
+ const grouped=new Map(),mistakes=new Map();
+ attempts.forEach((a,ai)=>(a.questions||[]).forEach((q,qi)=>{
+  const chapter=String(q.chapter||'Uncategorised'),subject=String(q.subject||'Other'),key=subject+' · '+chapter;
+  if(!grouped.has(key))grouped.set(key,{subject,chapter,total:0,correct:0,wrong:0,unattempted:0});
+  const g=grouped.get(key);g.total++;if(q.result==='Correct')g.correct++;else if(q.result==='Incorrect')g.wrong++;else if(q.result==='Unattempted')g.unattempted++;
+  if(q.result==='Incorrect'||q.result==='Unattempted'){const qid=String(q.id||q.question_text||qi);if(!mistakes.has(qid))mistakes.set(qid,{attempt:a,index:qi,q,attemptIndex:ai})}
+ }));
+ const performance=document.createElement('section');performance.className='card';const ph=document.createElement('h3');ph.textContent='Chapter-wise performance';performance.append(ph);
+ const sorted=[...grouped.values()].sort((a,b)=>(b.correct+b.wrong)-(a.correct+a.wrong)).slice(0,12);
+ if(!sorted.length){const p=document.createElement('p');p.className='muted';p.textContent='Complete a test to see your chapter-wise performance.';performance.append(p)}
+ sorted.forEach(g=>{const row=document.createElement('div');row.className='study-list-row';const left=document.createElement('div');const b=document.createElement('b');b.textContent=g.chapter;const sm=document.createElement('small');sm.textContent=g.subject+' · '+g.total+' questions';left.append(b,sm);const right=document.createElement('strong');right.textContent=g.correct+' correct · '+g.wrong+' wrong';row.append(left,right);performance.append(row)});
+ dash.append(performance);
+ const notebook=document.createElement('section');notebook.className='card';const nh=document.createElement('h3');nh.textContent='Mistake notebook';notebook.append(nh);
+ const items=[...mistakes.values()].slice(0,30);
+ const note=document.createElement('p');note.className='muted';note.textContent=items.length+' incorrect or unanswered questions from saved attempts. Review them and retry in practice.';notebook.append(note);
+ if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent='No mistakes recorded yet. Your incorrect and unanswered questions will appear here.';notebook.append(p)}
+ items.forEach(item=>{const row=document.createElement('div');row.className='study-list-row';const left=document.createElement('div');const b=document.createElement('b');b.textContent=(item.q.subject||'Other')+' · '+(item.q.chapter||'Uncategorised');const sm=document.createElement('small');sm.textContent=item.q.result+' · '+String(item.q.question_text||'').replace(/<[^>]*>/g,' ').slice(0,105);left.append(b,sm);const view=document.createElement('button');view.type='button';view.textContent='Review';view.addEventListener('click',()=>showAttemptAnalysis(item.attempt,item.index));row.append(left,view);notebook.append(row)});
+ dash.append(notebook);
+}
 function renderAttemptHistory(){let panel=document.getElementById('mock-history');if(!panel){panel=document.createElement('section');panel.id='mock-history';panel.className='card';panel.innerHTML='<h2>Mock test history</h2><p class="muted">Your completed mock tests are stored on this device. Export a backup before installing app updates.</p><div id="mock-history-tools"></div><div id="mock-history-list"></div><div id="mock-analysis" hidden></div>';document.querySelector('main').append(panel)}
  const tools=panel.querySelector('#mock-history-tools');if(!tools.dataset.ready){const exp=document.createElement('button');exp.type='button';exp.textContent='Export backup';exp.addEventListener('click',exportMockHistory);const imp=document.createElement('button');imp.type='button';imp.textContent='Restore backup';imp.style.marginLeft='8px';const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.addEventListener('change',()=>{importMockHistory(file.files?.[0]);file.value=''});imp.addEventListener('click',()=>file.click());tools.append(exp,imp,file);tools.dataset.ready='1'}
- const list=panel.querySelector('#mock-history-list');list.replaceChildren();const attempts=readAttempts();if(!attempts.length){const p=document.createElement('p');p.className='muted';p.textContent='No completed tests yet. Your results will appear here after submission.';list.append(p);return}
+ const list=panel.querySelector('#mock-history-list');list.replaceChildren();const attempts=readAttempts();renderStudyDashboard(panel,attempts);if(!attempts.length){const p=document.createElement('p');p.className='muted';p.textContent='No completed tests yet. Your results will appear here after submission.';list.append(p);return}
  attempts.forEach(a=>{const row=document.createElement('div');row.className='mock-history-row';const info=document.createElement('div');const b=document.createElement('b');b.textContent=a.title;const p=document.createElement('p');p.className='muted';p.textContent=new Date(a.date).toLocaleString()+' · Score '+a.score+' · Accuracy '+a.accuracy+'%';info.append(b,p);const view=document.createElement('button');view.type='button';view.textContent='View analysis';view.addEventListener('click',()=>showAttemptAnalysis(a));row.append(info,view);list.append(row)});
 }
 function submitTest(auto=false){if(testSubmitted)return;if(!auto&&!confirm('Submit your test now? You cannot change answers after submission.'))return;testSubmitted=true;clearInterval(testTimer);let correct=0,wrong=0,unattempted=0,unscored=0;testRows.forEach(q=>{const a=testAnswers[q.id];if(!answerHasValue(a)){unattempted++;return}if(q.answer===null||q.answer===undefined){unscored++;return}answerIsCorrect(q,a)?correct++:wrong++});const score=correct*4-wrong,subjects=subjectBreakdown(testRows,testAnswers),attempt={id:Date.now(),date:new Date().toISOString(),title:testModeTitle,duration:testDurationMinutes,score,correct,wrong,unattempted,unscored,accuracy:(correct+wrong)?Math.round(correct/(correct+wrong)*100):0,subjects,questions:testRows.map(q=>({...q,userAnswer:testAnswers[q.id]??null,result:!answerHasValue(testAnswers[q.id])?'Unattempted':q.answer===null||q.answer===undefined?'Unscored':answerIsCorrect(q,testAnswers[q.id])?'Correct':'Incorrect'}))};writeAttempt(attempt);el('exam-workspace').classList.remove('active');document.body.style.overflow='';const result=document.createElement('section');result.id='exam-result';result.style.display='block';result.className='card';result.innerHTML='<h2>Test submitted</h2><p>Your attempt and answers have been saved on this device.</p><div class="mock-analysis-stats"><div class="card"><b>'+score+'</b><br>Score / '+(testRows.length*4)+'</div><div class="card"><b>'+correct+'</b><br>Correct</div><div class="card"><b>'+wrong+'</b><br>Incorrect</div><div class="card"><b>'+unattempted+'</b><br>Unattempted</div><div class="card"><b>'+attempt.accuracy+'%</b><br>Accuracy</div></div><p>Questions with missing source answers: '+unscored+'. These were excluded from scoring.</p><button id="open-saved-analysis">View detailed analysis</button> <button id="close-test-result">Back to practice</button>';const old=el('exam-result');if(old)old.remove();document.querySelector('main').prepend(result);el('open-saved-analysis').onclick=()=>{result.remove();renderAttemptHistory();showAttemptAnalysis(attempt)};el('close-test-result').onclick=()=>{result.remove();renderAttemptHistory()};renderAttemptHistory();showAttemptAnalysis(attempt);}
@@ -464,6 +539,11 @@ function startSelectedPaper(){const ex=el('paper-exam').value,yr=el('paper-year'
 el('topic-subject').addEventListener('change',()=>{const subj=el('topic-subject').value;fillSelect('topic-chapter','Select chapter',[...new Set(all.filter(x=>!subj||x.subject===subj).map(x=>x.chapter).filter(Boolean))].sort());fillSelect('topic-name','All topics in chapter',[...new Set(all.filter(x=>!subj||x.subject===subj).map(x=>x.topic).filter(Boolean))].sort())});
 el('topic-chapter').addEventListener('change',()=>{const subj=el('topic-subject').value,chap=el('topic-chapter').value;fillSelect('topic-name','All topics in chapter',[...new Set(all.filter(x=>(!subj||x.subject===subj)&&(!chap||x.chapter===chap)).map(x=>x.topic).filter(Boolean))].sort())});
 el('start-topic-practice').addEventListener('click',()=>{const subj=el('topic-subject').value,chap=el('topic-chapter').value,top=el('topic-name').value;if(!subj||!chap){el('topic-status').textContent='Select a subject and chapter first.';return}const rows=all.filter(x=>x.subject===subj&&x.chapter===chap&&(!top||x.topic===top));if(!rows.length){el('topic-status').textContent='No questions found for this chapter/topic. Check the imported chapter tags.';return}const label=subj+' · '+chap+(top?' · '+top:'');el('topic-status').textContent=rows.length+' questions loaded. Opening the CBT practice screen…';startPracticeSession(rows,'Chapter Practice · '+label,Math.max(15,Math.min(60,Math.ceil(rows.length*2))));});
+el('chapter-test-exam').addEventListener('change',updateChapterTestOptions);
+el('chapter-test-subject').addEventListener('change',updateChapterTestOptions);
+el('chapter-test-chapter').addEventListener('change',updateChapterTestStatus);
+el('chapter-test-count').addEventListener('change',updateChapterTestStatus);
+el('start-chapter-test').addEventListener('click',startChapterTest);
 el('start-test').addEventListener('click',startTest);el('exam-prev').addEventListener('click',()=>{testIndex=Math.max(0,testIndex-1);renderExam()});el('exam-save').addEventListener('click',saveNext);el('exam-review').addEventListener('click',()=>{testReview[testIndex]=!testReview[testIndex];nextExam()});el('exam-clear').addEventListener('click',()=>{delete testAnswers[testRows[testIndex].id];renderExam()});el('exam-submit').addEventListener('click',()=>submitTest(false));
 
 
