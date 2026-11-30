@@ -4,12 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "index.html"
-      - "data/**"
-      - "assets/**"
-      - "sw.js"
-      - "manifest.json"
-      - ".github/workflows/build-apk.yml"
+      - '**'
 
 permissions:
   contents: write
