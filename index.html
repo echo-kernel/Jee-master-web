@@ -82,6 +82,16 @@ main{gap:14px}
 .question-rich br+br{display:none}
 .exam-qtext p,.exam-qtext div{margin:0 0 .45em!important;padding:0!important}
 .exam-qtext p:last-child,.exam-qtext div:last-child{margin-bottom:0!important}
+
+/* Keep short display-math fragments inline with the question sentence. */
+.question-rich mjx-container[display="true"],
+.exam-qtext mjx-container[display="true"]{display:inline!important;margin:0!important;text-align:left!important;vertical-align:baseline}
+.question-rich .MathJax_Display,
+.exam-qtext .MathJax_Display{display:inline!important;margin:0!important;text-align:left!important}
+.question-rich p:has(> mjx-container[display="true"]),
+.exam-qtext p:has(> mjx-container[display="true"]),
+.question-rich p:has(> .MathJax_Display),
+.exam-qtext p:has(> .MathJax_Display){display:inline!important;margin:0!important;padding:0!important}
 </style>
 </head>
 <body>
