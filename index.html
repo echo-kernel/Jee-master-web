@@ -145,23 +145,31 @@ function normalizeExternal(q,i){
  const rawExam=String(q.exam||q.exam_type||q.examType||q.exam_name||q.paperTitle||q.paper_title||q.paper_name||'').toLowerCase();
  const exam=rawExam.includes('advanced')?'JEE_ADVANCED':'JEE_MAIN';
  const rawDate=String(q.examDate||q.exam_date||q.date||q.examDateString||'');
- const titleDate=paper.match(/(\\d{1,2})[\\s-]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?)[\\s,-]+(20\\d{2})/i);
- let date=rawDate;
- if(!date&&titleDate)date=titleDate[0];
- let dateYear=null,dateMonth=null;
+ const titleDate=paper.match(/(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)[\\s,-]+(20\\d{2})/i);
+ const titleYear=paper.match(/\\b(20\\d{2})\\b/);
+ let date=rawDate||null,dateYear=null,dateMonth=null,dateHour=null;
  const iso=rawDate.match(/(20\\d{2})[-/](\\d{1,2})[-/](\\d{1,2})/);
  const dmy=rawDate.match(/(\\d{1,2})[-/](\\d{1,2})[-/](20\\d{2})/);
- const named=rawDate.match(/(\\d{1,2})[\\s-]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?)[\\s,-]+(20\\d{2})/i)||titleDate;
- if(iso){dateYear=Number(iso[1]);dateMonth=Number(iso[2]);date=iso[1]+'-'+iso[2].padStart(2,'0')+'-'+iso[3].padStart(2,'0')}
- else if(dmy){dateYear=Number(dmy[3]);dateMonth=Number(dmy[2]);date=dmy[3]+'-'+dmy[2].padStart(2,'0')+'-'+dmy[1].padStart(2,'0')}
+ const named=rawDate.match(/(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)[\\s,-]+(20\\d{2})/i)||titleDate;
+ const timeMatch=rawDate.match(/(?:T|\\s)(\\d{1,2}):(\\d{2})/);
+ if(timeMatch)dateHour=Number(timeMatch[1]);
+ if(iso){dateYear=Number(iso[1]);dateMonth=Number(iso[2])}
+ else if(dmy){dateYear=Number(dmy[3]);dateMonth=Number(dmy[2])}
  else if(named){dateYear=Number(named[3]);dateMonth=new Date(named[2]+' 1, 2000').getMonth()+1}
+ else if(titleYear)dateYear=Number(titleYear[1]);
+ if(!date&&titleDate)date=titleDate[0]+(titleYear?' '+titleYear[1]:'');
  const year=Number(q.year||q.exam_year||dateYear)||null;
  const rawSession=String(q.session||q.session_name||q.sessionName||q.month||q.attempt||'');
  let session=/jan/i.test(rawSession)?'January':/apr/i.test(rawSession)?'April':rawSession;
  if(!session&&exam==='JEE_MAIN'&&dateMonth===1)session='January';
  if(!session&&exam==='JEE_MAIN'&&dateMonth===4)session='April';
- const rawShift=q.shift??q.shift_no??q.shiftNumber??q.shift_name??(paper.match(/shift\\s*[-:]?\\s*(\\d+)/i)||[])[1]??'';
- const shift=rawShift===''?null:String(rawShift);
+ const titleShift=paper.match(/(morning|evening|afternoon)\\s*shift|shift\\s*[-:]?\\s*(\\d+)/i);
+ const explicitShift=String(q.shift??q.shift_no??q.shiftNumber??q.shift_name??'');
+ let shift=null;
+ if(/evening|afternoon/i.test(paper)||/evening|afternoon/i.test(explicitShift)||/shift\\s*2/i.test(explicitShift)||titleShift?.[2]==='2')shift='2';
+ else if(/morning/i.test(paper)||/morning/i.test(explicitShift)||/shift\\s*1/i.test(explicitShift)||titleShift?.[2]==='1')shift='1';
+ else if(explicitShift)shift=explicitShift.replace(/[^0-9]/g,'')||explicitShift;
+ else if(dateHour!==null)shift=dateHour>=12?'2':dateHour>=6?'1':null;
  const rawPaper=q.paper??q.paper_no??q.paperNumber??q.paper_number??'';
  const paperNo=rawPaper===''?(/paper\\s*2/i.test(paper)?'2':/paper\\s*1/i.test(paper)?'1':null):String(rawPaper).replace(/[^0-9]/g,'');
  return {id:'external-'+String(q.question_id||q.id||i),exam,year,session:session||null,date:date||null,shift,paper:paperNo,subject:subjectName(q.subject),chapter:String(q.chapter||q.chpaterGroup||q.chapter_name||''),topic:String(q.topic||q.topic_name||''),question_type:type==='mcqm'?'multiple_correct':type==='integer'?'integer':'single_correct',question_text:String(q.question_text??q.question??''),options:opts,answer,explanation:String(q.explanation||''),source:{title:paper||'Imported JEE question',url:'https://github.com/HostServer001/jee_mains_pyqs_data_base',page:null},verification:{status:answer?'unverified':'needs_review',notes:answer?'Imported answer; not independently verified.':'Source answer is missing; practice only, not scoreable.'},_sourceType:type,_sourceImages:!!q.isImgQuestion};
