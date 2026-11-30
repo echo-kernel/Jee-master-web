@@ -157,7 +157,7 @@ function normalizeExternal(q,i){
  if(!session&&/apr/.test(monthName))session='April';
  if(!session&&/jan/i.test(rawMeta))session='January';
  if(!session&&/apr/i.test(rawMeta))session='April';
- const dateTime=rawDate.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+ const dateTime=rawMeta.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
  const dateNamed=rawMeta.match(/(\d{1,2})(?:st|nd|rd|th)?[\s-]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:[\s,-]+(20\d{2}))?/i);
  let date=rawDate||null,hour=null;
  if(dateTime){date=dateTime[1]+'-'+dateTime[2].padStart(2,'0')+'-'+dateTime[3].padStart(2,'0');hour=Number(dateTime[4]);if(!session&&dateTime[2]==='01')session='January';if(!session&&dateTime[2]==='04')session='April'}
