@@ -158,7 +158,7 @@ function normalizeExternal(q,i){
  if(type==='mcq'&&corr.length===1)answer=corr[0];
  else if(type==='mcqm'&&corr.length)answer=corr;
  const paper=String(q.paperTitle||q.paper_name||q.paperName||'');
- const rawExam=String(q.exam||q.exam_type||q.examType||q.exam_name||'').toLowerCase();
+ const rawExam=String(q.exam||q.exam_type||q.examType||q.exam_name||q.paperTitle||q.paper_name||'').toLowerCase();
  const exam=rawExam.includes('advanced')?'JEE_ADVANCED':'JEE_MAIN';
  const rawSession=String(q.session||q.session_name||q.sessionName||q.month||q.attempt||'');
  const session=/jan/i.test(rawSession)?'January':/apr/i.test(rawSession)?'April':rawSession;
