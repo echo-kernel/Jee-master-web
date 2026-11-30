@@ -180,10 +180,30 @@ body{padding-bottom:0;background:var(--bg)}
 @media(min-width:761px){.mobile-bottom-nav{display:none!important}}
 </style>
 
+
+<style id="multi-page-navigation">
+.app-page[hidden]{display:none!important}
+.app-page{width:100%;min-width:0;display:flex;flex-direction:column;gap:16px}
+.app-page>.card,.app-page>.stats{margin:0}
+.app-page-nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.app-page-nav a{padding:8px 11px;border-radius:9px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
+.app-page-nav a.active,.app-page-nav a:hover{color:var(--text);background:color-mix(in srgb,var(--accent) 17%,var(--panel))}
+.mobile-page-nav{display:none}
+@media(max-width:760px){
+ header.app-header{flex-wrap:wrap}
+ .app-page-nav{order:5;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-top:7px;border-top:1px solid var(--line)}
+ .app-page-nav a{font-size:12px;padding:8px 10px}
+ .mobile-page-nav{position:fixed;display:flex;left:0;right:0;bottom:0;z-index:90;justify-content:space-around;gap:3px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:var(--header);border-top:1px solid var(--line);box-shadow:0 -8px 24px #0002}
+ .mobile-page-nav a{display:flex;flex:1;flex-direction:column;align-items:center;gap:2px;color:var(--muted);text-decoration:none;font-size:10px;font-weight:700}
+ .mobile-page-nav a span{font-size:19px;line-height:1.2;color:var(--accent)}
+ .mobile-page-nav a.active{color:var(--text)}
+ body{padding-bottom:66px}
+}
+</style>
 </head>
 <body>
-<header class="app-header"><div class="brand"><div class="brand-mark">JP</div><div><h1>JEE PRE</h1><p>YOUR PERSONAL JEE WORKSPACE</p></div></div><nav class="top-nav"><a href="#dashboard">Dashboard</a><a href="#full-paper-solver">Full papers</a><a href="#topic-practice">Topic practice</a><a href="#question-bank" id="nav-question-bank">Practice questions</a></nav><a id="download-apk" class="install-link" href="https://github.com/echo-kernel/Jee-master-web/releases/download/android-latest/app-debug.apk">↓ Download Android APK</a><button id="update-app" type="button" hidden>Check app updates</button><button id="install-app" type="button">Install web app</button><button id="theme-toggle" type="button" aria-label="Switch color theme">☀️ Light mode</button></header>
-<main id="dashboard"><section class="hero card"><div class="eyebrow">JEE PREPARATION • MAIN + ADVANCED</div><h2>Your JEE journey.<br>One focused workspace.</h2><p>Practice chapter-wise, attempt full-length papers, and track your preparation with a clean coaching-app experience.</p><div class="hero-actions"><a href="#topic-practice">Start practice</a><a href="#full-paper-solver">Attempt a mock test</a></div><div class="hero-mark">JP</div></section><section class="home-tiles"><a class="home-tile" href="#topic-practice"><span class="tile-icon">✎</span><b>Chapter-wise practice</b><small>Physics · Chemistry · Mathematics</small><span class="tile-link">Explore chapters →</span></a><a class="home-tile" href="#full-paper-solver"><span class="tile-icon">▤</span><b>Previous year papers</b><small>JEE Main and JEE Advanced</small><span class="tile-link">View papers →</span></a><a class="home-tile" href="#test-launcher"><span class="tile-icon">◷</span><b>Mock tests</b><small>Timed exam-style practice</small><span class="tile-link">Start a test →</span></a></section>
+<header class="app-header"><div class="brand"><div class="brand-mark">JP</div><div><h1>JEE PRE</h1><p>YOUR PERSONAL JEE WORKSPACE</p></div></div><nav class="top-nav app-page-nav" aria-label="Main navigation"><a href="#page-home" data-page-link="home">Home</a><a href="#page-practice" data-page-link="practice">Practice</a><a href="#page-papers" data-page-link="papers">PYQ Papers</a><a href="#page-mocks" data-page-link="mocks">Mock Tests</a><a href="#page-performance" data-page-link="performance">Performance</a></nav><a id="download-apk" class="install-link" href="https://github.com/echo-kernel/Jee-master-web/releases/download/android-latest/app-debug.apk">↓ Download Android APK</a><button id="update-app" type="button" hidden>Check app updates</button><button id="install-app" type="button">Install web app</button><button id="theme-toggle" type="button" aria-label="Switch color theme">☀️ Light mode</button></header>
+<main id="dashboard"><section class="hero card"><div class="eyebrow">JEE PREPARATION • MAIN + ADVANCED</div><h2>Your JEE journey.<br>One focused workspace.</h2><p>Practice chapter-wise, attempt full-length papers, and track your preparation with a clean coaching-app experience.</p><div class="hero-actions"><a href="#page-practice">Start practice</a><a href="#page-mocks">Attempt a mock test</a></div><div class="hero-mark">JP</div></section><section class="home-tiles"><a class="home-tile" href="#page-practice"><span class="tile-icon">✎</span><b>Chapter-wise practice</b><small>Physics · Chemistry · Mathematics</small><span class="tile-link">Explore chapters →</span></a><a class="home-tile" href="#page-papers"><span class="tile-icon">▤</span><b>Previous year papers</b><small>JEE Main and JEE Advanced</small><span class="tile-link">View papers →</span></a><a class="home-tile" href="#page-mocks"><span class="tile-icon">◷</span><b>Mock tests</b><small>Timed exam-style practice</small><span class="tile-link">Start a test →</span></a></section>
 <section class="card" id="full-paper-solver">
 <h2>Full PYQ test</h2>
 <p class="muted">Choose the exam, year, session, shift and paper. JEE PRE will assemble the tagged questions into the timed CBT test interface—not open a PDF.</p>
@@ -288,6 +308,26 @@ const bankNode=document.getElementById('private-bank');
 const privateConnectionNode=document.getElementById('private-connection');
 const sourceNode=document.getElementById('pyq-sources-title')?.closest('.card');
 const diagramNode=[...mainNode.children].find(x=>x.textContent.includes('Diagram support'));
+function initializeMultiPageLayout(){
+ const pages={home:document.createElement('section'),practice:document.createElement('section'),papers:document.createElement('section'),mocks:document.createElement('section'),performance:document.createElement('section')};
+ Object.entries(pages).forEach(([name,node])=>{node.className='app-page';node.id='page-'+name;node.dataset.page=name;node.hidden=true;});
+ const add=(page,node)=>{if(node)pages[page].append(node)};
+ add('home',heroNode);add('home',tilesNode);add('home',statsNode);
+ add('papers',paperNode);
+ add('practice',practiceNode);add('practice',topicNode);add('practice',document.getElementById('chapter-test'));add('practice',bankNode);add('practice',privateConnectionNode);add('practice',sourceNode);add('practice',diagramNode);
+ add('mocks',testLauncherNode);
+ Object.values(pages).forEach(node=>mainNode.append(node));
+ const show=(name,updateHash=false)=>{if(!pages[name])name='home';Object.entries(pages).forEach(([key,node])=>node.hidden=key!==name);document.querySelectorAll('[data-page-link]').forEach(a=>{const active=a.dataset.pageLink===name;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(updateHash&&location.hash!=='#page-'+name)history.replaceState(null,'','#page-'+name);window.scrollTo(0,0)};
+ const route=()=>{const name=location.hash.replace('#page-','');show(pages[name]?name:'home')};
+ document.querySelectorAll('.app-page-nav [data-page-link]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();show(a.dataset.pageLink,true)}));
+ window.addEventListener('hashchange',route);
+ const mobile=document.createElement('nav');mobile.className='mobile-page-nav';mobile.setAttribute('aria-label','App pages');
+ [['home','⌂','Home'],['practice','✎','Practice'],['papers','▤','Papers'],['mocks','◷','Mocks'],['performance','▥','Progress']].forEach(([name,icon,label])=>{const a=document.createElement('a');a.href='#page-'+name;a.dataset.pageLink=name;a.innerHTML='<span>'+icon+'</span>'+label;a.addEventListener('click',e=>{e.preventDefault();show(name,true)});mobile.append(a)});
+ document.body.append(mobile);
+ route();
+}
+initializeMultiPageLayout();
+
 if(heroNode){heroNode.querySelector('.eyebrow').textContent='JEE MAIN  ·  JEE ADVANCED';heroNode.querySelector('h2').innerHTML='Your next JEE rank<br>starts with today.';heroNode.querySelector('p').textContent='Learn concepts, practise real previous-year questions and build exam confidence—one focused session at a time.';heroNode.querySelector('.hero-actions').innerHTML='<a href="#topic-practice">Start learning</a><a href="#full-paper-solver">Explore PYQ papers</a>';heroNode.querySelector('.hero-mark').textContent='∑';}
 if(statsNode)statsNode.querySelectorAll('.stat span')[0].textContent='Questions in your bank';
 if(practiceNode){const h=practiceNode.querySelector('h2');if(h){h.id='practice';h.textContent='Practice questions';}}
@@ -526,7 +566,7 @@ function renderStudyDashboard(panel,attempts){
  items.forEach(item=>{const row=document.createElement('div');row.className='study-list-row';const left=document.createElement('div');const b=document.createElement('b');b.textContent=(item.q.subject||'Other')+' · '+(item.q.chapter||'Uncategorised');const sm=document.createElement('small');sm.textContent=item.q.result+' · '+String(item.q.question_text||'').replace(/<[^>]*>/g,' ').slice(0,105);left.append(b,sm);const view=document.createElement('button');view.type='button';view.textContent='Review';view.addEventListener('click',()=>showAttemptAnalysis(item.attempt,item.index));row.append(left,view);notebook.append(row)});
  dash.append(notebook);
 }
-function renderAttemptHistory(){let panel=document.getElementById('mock-history');if(!panel){panel=document.createElement('section');panel.id='mock-history';panel.className='card';panel.innerHTML='<h2>Mock test history</h2><p class="muted">Your completed mock tests are stored on this device. Export a backup before installing app updates.</p><div id="mock-history-tools"></div><div id="mock-history-list"></div><div id="mock-analysis" hidden></div>';document.querySelector('main').append(panel)}
+function renderAttemptHistory(){let panel=document.getElementById('mock-history');if(!panel){panel=document.createElement('section');panel.id='mock-history';panel.className='card';panel.innerHTML='<h2>Mock test history</h2><p class="muted">Your completed mock tests are stored on this device. Export a backup before installing app updates.</p><div id="mock-history-tools"></div><div id="mock-history-list"></div><div id="mock-analysis" hidden></div>';(document.getElementById('page-performance')||document.querySelector('main')).append(panel)}
  const tools=panel.querySelector('#mock-history-tools');if(!tools.dataset.ready){const exp=document.createElement('button');exp.type='button';exp.textContent='Export backup';exp.addEventListener('click',exportMockHistory);const imp=document.createElement('button');imp.type='button';imp.textContent='Restore backup';imp.style.marginLeft='8px';const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.addEventListener('change',()=>{importMockHistory(file.files?.[0]);file.value=''});imp.addEventListener('click',()=>file.click());tools.append(exp,imp,file);tools.dataset.ready='1'}
  const list=panel.querySelector('#mock-history-list');list.replaceChildren();const attempts=readAttempts();renderStudyDashboard(panel,attempts);if(!attempts.length){const p=document.createElement('p');p.className='muted';p.textContent='No completed tests yet. Your results will appear here after submission.';list.append(p);return}
  attempts.forEach(a=>{const row=document.createElement('div');row.className='mock-history-row';const info=document.createElement('div');const b=document.createElement('b');b.textContent=a.title;const p=document.createElement('p');p.className='muted';p.textContent=new Date(a.date).toLocaleString()+' · Score '+a.score+' · Accuracy '+a.accuracy+'%';info.append(b,p);const view=document.createElement('button');view.type='button';view.textContent='View analysis';view.addEventListener('click',()=>showAttemptAnalysis(a));row.append(info,view);list.append(row)});
