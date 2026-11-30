@@ -78,27 +78,20 @@ main{gap:14px}
 </style>
 
 <style id="question-whitespace-cleanup">
-.question-rich,.question-rich *{letter-spacing:normal!important;word-spacing:normal!important;line-height:1.4!important}
-.question-rich p,.question-rich div{margin:0 0 .45em!important;padding:0!important}
-.question-rich p:last-child,.question-rich div:last-child{margin-bottom:0!important}
-.question-rich br+br{display:none}
-.exam-qtext p,.exam-qtext div{margin:0 0 .45em!important;padding:0!important}
-.exam-qtext p:last-child,.exam-qtext div:last-child{margin-bottom:0!important}
+/* Keep ordinary prose compact without overriding MathJax's equation layout. */
+.question-rich,.exam-qtext{letter-spacing:normal;word-spacing:normal;line-height:1.55;white-space:normal}
+.question-rich p,.question-rich div,.exam-qtext p,.exam-qtext div{margin:0 0 .55em;padding:0;line-height:1.55}
+.question-rich p:last-child,.question-rich div:last-child,.exam-qtext p:last-child,.exam-qtext div:last-child{margin-bottom:0}
+.question-rich br+br,.exam-qtext br+br{display:none}
+.question-rich mjx-container,.exam-qtext mjx-container{line-height:normal!important}
+.question-rich mjx-container[display="true"],.exam-qtext mjx-container[display="true"]{display:block!important;margin:.65em 0!important;text-align:center!important}
+.question-rich mjx-container:not([display="true"]),.exam-qtext mjx-container:not([display="true"]){display:inline-block!important;vertical-align:middle!important;margin:0 .04em!important}
+.question-rich sup,.question-rich sub,.exam-qtext sup,.exam-qtext sub{line-height:0!important}
 
-/* Keep short display-math fragments inline with the question sentence. */
-.question-rich mjx-container[display="true"],
-.exam-qtext mjx-container[display="true"]{display:inline!important;margin:0!important;text-align:left!important;vertical-align:baseline}
-.question-rich .MathJax_Display,
-.exam-qtext .MathJax_Display{display:inline!important;margin:0!important;text-align:left!important}
-.question-rich p:has(> mjx-container[display="true"]),
-.exam-qtext p:has(> mjx-container[display="true"]),
-.question-rich p:has(> .MathJax_Display),
-.exam-qtext p:has(> .MathJax_Display){display:inline!important;margin:0!important;padding:0!important}
-.question-rich p:has(> mjx-container[display="true"])::after,
-.question-rich p:has(> .MathJax_Display)::after,
-.exam-qtext p:has(> mjx-container[display="true"])::after,
-.exam-qtext p:has(> .MathJax_Display)::after{content:" "}
-
+.bookmark-filter{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--muted)}
+.question-card-tools{display:flex;justify-content:flex-end;margin-bottom:8px}
+.bookmark-question{padding:6px 10px;font-size:12px;border-radius:9px}
+.bookmark-question[aria-pressed="true"]{background:#fff4d6;border-color:#e4b84e;color:#704f00}
 #mock-history{margin:24px auto;max-width:1120px}#mock-history[hidden],#mock-analysis[hidden]{display:none!important}.mock-analysis-stats,.mock-subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}.mock-analysis-stats .card,.mock-subject-grid .card{padding:14px}.mock-analysis-stats b{font-size:22px}.mock-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.mock-history-row p{margin:4px 0}.mock-review-question{padding:16px;margin:12px 0}.mock-review-option{padding:5px 0}.mock-review-question .question-rich{margin:12px 0}
 </style>
 
@@ -212,7 +205,7 @@ body{padding-bottom:0;background:var(--bg)}
 <select id="subject"><option value="">All subjects</option><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select>
 <select id="year"><option value="">All years</option></select>
 <select id="session-filter"><option value="">All sessions</option><option value="January">January</option><option value="April">April</option><option value="Session 1">Session 1</option><option value="Session 2">Session 2</option></select><select id="shift-filter"><option value="">All shifts</option></select><select id="chapter"><option value="">All chapters</option></select><select id="topic-filter"><option value="">All topics</option></select><select id="paper-filter"><option value="">All papers</option><option value="1">Paper 1</option><option value="2">Paper 2</option></select>
-<input id="search" placeholder="Search topic or question">
+<input id="search" placeholder="Search topic or question"><label class="bookmark-filter"><input id="bookmarks-only" type="checkbox"> Saved questions only</label>
 </div><div id="questions" class="empty muted">Loading question bank…</div><div id="pager" class="pager" hidden><button id="prev-page" type="button">Previous</button><span id="page-info" class="muted"></span><button id="next-page" type="button">Next</button></div></section>
 
 <section class="card" id="topic-practice"><h2>Topic-wise practice</h2><p class="muted">Choose a subject, chapter and topic to practise a focused set of questions.</p><div class="filters"><select id="topic-subject"><option value="">Select subject</option><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select><select id="topic-chapter"><option value="">Select chapter</option></select><select id="topic-name"><option value="">All topics in chapter</option></select><button id="start-topic-practice" type="button">Start topic practice</button></div><p id="topic-status" class="muted">Select a subject and chapter to begin.</p></section><section class="card" id="test-launcher">
@@ -284,6 +277,11 @@ quickSubjects.querySelectorAll('button[data-subject]').forEach(btn=>btn.addEvent
 const bottomNav=document.createElement('nav');bottomNav.className='mobile-bottom-nav';bottomNav.setAttribute('aria-label','Main navigation');bottomNav.innerHTML='<a href="#dashboard"><span>⌂</span>Home</a><a href="#topic-practice"><span>▦</span>Practice</a><a href="#full-paper-solver"><span>▤</span>PYQs</a><a href="#test-launcher"><span>◷</span>Mock</a>';
 document.body.appendChild(bottomNav);
 let all=[];const selections={},submitted={},numericInputs={};let bankSource='built-in',currentPage=0;const PAGE_SIZE=50;
+const bookmarkStoreKey='jee-pre-bookmarked-questions-v1';
+function readBookmarks(){try{const v=JSON.parse(localStorage.getItem(bookmarkStoreKey)||'[]');return new Set(Array.isArray(v)?v.map(String):[])}catch{return new Set()}}
+let bookmarkedQuestionIds=readBookmarks();
+function saveBookmarks(){try{localStorage.setItem(bookmarkStoreKey,JSON.stringify([...bookmarkedQuestionIds]))}catch(e){console.warn('Could not save bookmarks',e)}}
+
 const el=id=>document.getElementById(id);
 const DB_NAME='jee-master-private-bank',STORE='questions';
 function openBank(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -353,7 +351,7 @@ function typesetQuestionMath(root){if(!root)return;const run=()=>{if(window.Math
 function addQuestionImages(parent,q){const candidates=[];if(q.diagram)candidates.push(q.diagram);if(Array.isArray(q.images))candidates.push(...q.images);if(Array.isArray(q.question_images))candidates.push(...q.question_images);if(Array.isArray(q.image))candidates.push(...q.image);else if(q.image)candidates.push(q.image);['image_url','imageUrl','diagram_url','figure_url'].forEach(k=>{if(q[k])candidates.push(q[k])});candidates.forEach((item)=>{const src=typeof item==='string'?item:(item?.url||item?.src||item?.path||item?.uri);if(!src)return;const wrap=document.createElement('div');wrap.className='question-figure-wrap';const img=document.createElement('img');img.className='figure';img.alt=String(item?.alt||'Question diagram');try{img.src=new URL(src,document.baseURI).href;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';wrap.append(img);parent.append(wrap)}catch{}})}
 function render(){
  const exam=el('exam').value,subject=el('subject').value,year=el('year').value,chapter=el('chapter').value,session=el('session-filter').value,shift=el('shift-filter').value,topic=el('topic-filter').value,paper=el('paper-filter').value,q=el('search').value.toLowerCase();
- const rows=all.filter(x=>(!exam||x.exam===exam)&&(!subject||x.subject===subject)&&(!year||String(x.year)===year)&&(!chapter||x.chapter===chapter)&&(!session||String(x.session||'').toLowerCase()===session.toLowerCase())&&(!shift||String(x.shift||'')===shift)&&(!topic||x.topic===topic)&&(!paper||String(x.paper||'')===paper)&&(!q||[x.chapter,x.topic,x.question_text].join(' ').toLowerCase().includes(q)));
+ const rows=all.filter(x=>(!el('bookmarks-only')?.checked||bookmarkedQuestionIds.has(String(x.id)))&&(!exam||x.exam===exam)&&(!subject||x.subject===subject)&&(!year||String(x.year)===year)&&(!chapter||x.chapter===chapter)&&(!session||String(x.session||'').toLowerCase()===session.toLowerCase())&&(!shift||String(x.shift||'')===shift)&&(!topic||x.topic===topic)&&(!paper||String(x.paper||'')===paper)&&(!q||[x.chapter,x.topic,x.question_text].join(' ').toLowerCase().includes(q)));
  const totalPages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));currentPage=Math.min(currentPage,totalPages-1);const start=currentPage*PAGE_SIZE;const visibleRows=rows.slice(start,start+PAGE_SIZE);
  el('pager').hidden=rows.length<=PAGE_SIZE;el('page-info').textContent=rows.length?`Showing ${start+1}–${Math.min(start+PAGE_SIZE,rows.length)} of ${rows.length} · Page ${currentPage+1}/${totalPages}`:'';el('prev-page').disabled=currentPage===0;el('next-page').disabled=currentPage>=totalPages-1;
  el('count').textContent=all.length;el('verified').textContent=all.filter(x=>['verified','answer_checked'].includes(x.verification?.status)).length;
@@ -361,6 +359,10 @@ function render(){
  el('questions').className='';el('questions').replaceChildren();
  visibleRows.forEach((x,i)=>{
   const card=document.createElement('article');card.className='card question';
+  const tools=document.createElement('div');tools.className='question-card-tools';
+  const save=document.createElement('button');save.type='button';save.className='bookmark-question';save.textContent=bookmarkedQuestionIds.has(String(x.id))?'★ Saved':'☆ Save question';save.setAttribute('aria-pressed',String(bookmarkedQuestionIds.has(String(x.id))));
+  save.addEventListener('click',()=>{const key=String(x.id);if(bookmarkedQuestionIds.has(key))bookmarkedQuestionIds.delete(key);else bookmarkedQuestionIds.add(key);saveBookmarks();save.textContent=bookmarkedQuestionIds.has(key)?'★ Saved':'☆ Save question';save.setAttribute('aria-pressed',String(bookmarkedQuestionIds.has(key)));if(el('bookmarks-only')?.checked)render()});
+  tools.append(save);card.append(tools);
   const h=document.createElement('div');h.className='question-rich';addRich(h,x.question_text);card.append(h);
   const meta=document.createElement('div');meta.className='tag';meta.textContent=[x.exam,x.year,x.session,x.date,x.shift,x.paper?'Paper '+x.paper:'',x.subject,x.chapter,x.question_type,x.verification?.status].filter(Boolean).join(' · ');card.append(meta);
   const isSubmitted=!!submitted[x.id],selected=selections[x.id]||(x.question_type==='multiple_correct'?[]:'');
@@ -382,7 +384,7 @@ function render(){
  typesetQuestionMath(el('questions'));
 }
 // Full-paper practice uses tagged question records; PDF links are not part of the test flow.
-['exam','subject','year','session-filter','shift-filter','chapter','topic-filter','paper-filter','search'].forEach(id=>el(id).addEventListener('input',()=>{currentPage=0;render()}));
+['exam','subject','year','session-filter','shift-filter','chapter','topic-filter','paper-filter','search','bookmarks-only'].forEach(id=>el(id).addEventListener('input',()=>{currentPage=0;render()}));
 el('prev-page').addEventListener('click',()=>{currentPage=Math.max(0,currentPage-1);render()});el('next-page').addEventListener('click',()=>{currentPage++;render()});
 function fillSelect(id,label,values){const node=el(id);if(!node)return;node.replaceChildren(new Option(label,''));values.forEach(v=>node.append(new Option(typeof v==='object'?v.label:v,typeof v==='object'?v.value:v)))}
 function setRows(rows,source){all=rows.map((x,i)=>{const tagged=normalizeExternal(x,i);return {...x,...tagged,exam:tagged.exam,year:tagged.year||x.year||null,session:tagged.session||x.session||null,date:tagged.date||x.date||null,shift:tagged.shift||x.shift||null,paper:tagged.paper||x.paper||null,subject:tagged.subject,chapter:tagged.chapter||x.chapter||'',topic:tagged.topic||x.topic||''}});bankSource=source;currentPage=0;const years=[...new Set(all.map(x=>x.year).filter(Boolean))].sort((a,b)=>b-a);const chapters=[...new Set(all.map(x=>String(x.chapter||'').trim()).filter(Boolean))].sort();const topics=[...new Set(all.map(x=>String(x.topic||'').trim()).filter(Boolean))].sort();const shifts=[...new Set(all.map(x=>x.shift).filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));fillSelect('year','All years',years);fillSelect('chapter','All chapters',chapters);fillSelect('topic-filter','All topics',topics);fillSelect('shift-filter','All shifts',shifts);fillSelect('paper-year','Select year',years);fillSelect('paper-date','All available dates',[]);fillSelect('paper-shift','All shifts',shifts);refreshPaperDates();fillSelect('topic-chapter','Select chapter',chapters);fillSelect('topic-name','All topics in chapter',topics);el('bank-status').textContent=source==='private'?'Private bank loaded on this device: '+all.length.toLocaleString()+' questions.':source==='public'?'Public question bank loaded: '+all.length.toLocaleString()+' questions.':'Using built-in sample bank: '+all.length+' question.';updatePaperStatus();render()}
