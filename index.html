@@ -244,6 +244,527 @@ body{padding-bottom:0;background:var(--bg)}
 </div>
 </main>
 <footer>Question bank is being assembled in verified batches. Only questions checked against their source and answer key will be labelled verified. See the repository README for source and reuse policy.</footer>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['
+<script>
+const mainNode=document.querySelector('main');
+const heroNode=mainNode.querySelector('.hero');
+const tilesNode=mainNode.querySelector('.home-tiles');
+const statsNode=mainNode.querySelector('.stats');
+const testLauncherNode=document.getElementById('test-launcher');
+const paperNode=document.getElementById('full-paper-solver');
+const topicNode=document.getElementById('topic-practice');
+const practiceNode=document.getElementById('questions')?.closest('.card');
+const bankNode=document.getElementById('private-bank');
+const privateConnectionNode=document.getElementById('private-connection');
+const sourceNode=document.getElementById('pyq-sources-title')?.closest('.card');
+const diagramNode=[...mainNode.children].find(x=>x.textContent.includes('Diagram support'));
+if(heroNode){heroNode.querySelector('.eyebrow').textContent='JEE MAIN  ·  JEE ADVANCED';heroNode.querySelector('h2').innerHTML='Your next JEE rank<br>starts with today.';heroNode.querySelector('p').textContent='Learn concepts, practise real previous-year questions and build exam confidence—one focused session at a time.';heroNode.querySelector('.hero-actions').innerHTML='<a href="#topic-practice">Start learning</a><a href="#full-paper-solver">Explore PYQ papers</a>';heroNode.querySelector('.hero-mark').textContent='∑';}
+if(statsNode)statsNode.querySelectorAll('.stat span')[0].textContent='Questions in your bank';
+if(practiceNode){const h=practiceNode.querySelector('h2');if(h){h.id='practice';h.textContent='Practice questions';}}
+if(bankNode)bankNode.hidden=true;
+if(privateConnectionNode)privateConnectionNode.hidden=true;
+if(sourceNode)sourceNode.hidden=true;
+if(diagramNode)diagramNode.hidden=true;
+[heroNode,tilesNode,statsNode,testLauncherNode,paperNode,topicNode,practiceNode].filter(Boolean).forEach(n=>mainNode.appendChild(n));
+const quickSubjects=document.createElement('section');quickSubjects.className='subject-shortcuts';quickSubjects.innerHTML='<div class="section-heading"><div><span class="section-kicker">YOUR SUBJECTS</span><h2>Choose a subject</h2></div><span class="section-note">JEE Main + Advanced</span></div><div class="subject-shortcut-grid"><button type="button" data-subject="Physics"><span class="subject-symbol">Φ</span><b>Physics</b><small>Concepts & numericals</small><i>Start practice →</i></button><button type="button" data-subject="Chemistry"><span class="subject-symbol">⚗</span><b>Chemistry</b><small>Physical · Organic · Inorganic</small><i>Start practice →</i></button><button type="button" data-subject="Mathematics"><span class="subject-symbol">∑</span><b>Mathematics</b><small>Problems & problem solving</small><i>Start practice →</i></button></div>';
+if(tilesNode)mainNode.insertBefore(quickSubjects,statsNode||testLauncherNode||null);else mainNode.insertBefore(quickSubjects,statsNode||null);
+quickSubjects.querySelectorAll('button[data-subject]').forEach(btn=>btn.addEventListener('click',()=>{const picker=document.getElementById('topic-subject');if(picker){picker.value=btn.dataset.subject;picker.dispatchEvent(new Event('change',{bubbles:true}));}topicNode?.scrollIntoView({behavior:'smooth',block:'start'});}));
+const bottomNav=document.createElement('nav');bottomNav.className='mobile-bottom-nav';bottomNav.setAttribute('aria-label','Main navigation');bottomNav.innerHTML='<a href="#dashboard"><span>⌂</span>Home</a><a href="#topic-practice"><span>▦</span>Practice</a><a href="#full-paper-solver"><span>▤</span>PYQs</a><a href="#test-launcher"><span>◷</span>Mock</a>';
+document.body.appendChild(bottomNav);
+let all=[];const selections={},submitted={},numericInputs={};let bankSource='built-in',currentPage=0;const PAGE_SIZE=50;
+const el=id=>document.getElementById(id);
+const DB_NAME='jee-master-private-bank',STORE='questions';
+function openBank(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function saveBank(rows){const db=await openBank();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(rows,'all');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
+async function readBank(){const db=await openBank();const rows=await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly');const req=tx.objectStore(STORE).get('all');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});db.close();return rows||null}
+async function deleteBank(){const db=await openBank();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete('all');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
+function subjectName(s){const v=String(s||'').trim().toLowerCase().replace(/[_-]+/g,' ');if(/^(physics|phy)$/.test(v))return 'Physics';if(/^(chemistry|chem)$/.test(v))return 'Chemistry';if(/^(mathematics|maths|math|mathematical)$/.test(v))return 'Mathematics';return s||'Unknown'}
+function normalizeExternal(q,i){
+ const opts=Array.isArray(q.options)?q.options.map((o,j)=>({id:String(o.identifier??o.id??String.fromCharCode(65+j)),text:(()=>{const v=o.content??o.text??'';return typeof v==='object'?(v.html??v.content??v.text??''):String(v)})()})):[];
+ const corr=Array.isArray(q.correct_options)?q.correct_options.map(String):[];
+ const type=String(q.type||q.question_type||'').toLowerCase();
+ let answer=q.answer??null;
+ if(type==='mcq'&&corr.length===1)answer=corr[0];
+ else if(type==='mcqm'&&corr.length)answer=corr;
+ const paper=String(q.paperTitle||q.paper_title||q.paper_name||q.paperName||q.source?.title||q.source_title||'');
+ const tags=[q.tags,q.tag,q.metadata,q.exam_tag,q.paper_tag].flatMap(v=>Array.isArray(v)?v:[v]).filter(Boolean).join(' · ');
+ const meta=[q.exam,q.exam_type,q.examType,q.exam_name,q.title,q.name,paper,tags].filter(Boolean).join(' · ');
+ const rawExam=meta.toLowerCase();
+ const exam=/advanced|jee\s*adv/i.test(rawExam)?'JEE_ADVANCED':'JEE_MAIN';
+ const rawDate=String(q.examDate||q.exam_date||q.date||q.examDateString||'');
+ const rawMeta=meta+' · '+rawDate;
+ const yearMatch=rawMeta.match(/\b(20\d{2})\b/);
+ const year=Number(q.year||q.exam_year||(yearMatch&&yearMatch[1]))||null;
+ const monthMatch=rawMeta.match(/\b(January|Jan|February|Feb|March|Mar|April|Apr|May|June|Jun|July|Jul|August|Aug|September|Sep|October|Oct|November|Nov|December|Dec)\b/i);
+ const monthName=monthMatch?monthMatch[1].toLowerCase():'';
+ let session=String(q.session||q.session_name||q.sessionName||q.month||q.attempt||'');
+ if(!session&&/jan/.test(monthName))session='January';
+ if(!session&&/apr/.test(monthName))session='April';
+ if(!session&&/jan/i.test(rawMeta))session='January';
+ if(!session&&/apr/i.test(rawMeta))session='April';
+ const dateTime=rawMeta.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+ const dateNamed=rawMeta.match(/(\d{1,2})(?:st|nd|rd|th)?[\s-]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:[\s,-]+(20\d{2}))?/i);
+ let date=null,hour=null;
+ if(dateTime){date=dateTime[1]+'-'+dateTime[2].padStart(2,'0')+'-'+dateTime[3].padStart(2,'0');hour=Number(dateTime[4]);if(!session&&dateTime[2]==='01')session='January';if(!session&&dateTime[2]==='04')session='April'}
+ else if(dateNamed){const m=new Date(dateNamed[2]+' 1, 2000').getMonth()+1;const y=Number(dateNamed[3]||year);date=y?y+'-'+String(m).padStart(2,'0')+'-'+String(Number(dateNamed[1])).padStart(2,'0'):null;if(!session&&m===1)session='January';if(!session&&m===4)session='April'}
+ if(!date&&rawDate){const parsed=new Date(rawDate);if(!Number.isNaN(parsed.getTime()))date=parsed.getFullYear()+'-'+String(parsed.getMonth()+1).padStart(2,'0')+'-'+String(parsed.getDate()).padStart(2,'0')}
+ const shiftText=String(q.shift??q.shift_no??q.shiftNumber??q.shift_name??'');
+ const shiftMeta=rawMeta+' '+shiftText;
+ let shift=null;
+ if(/evening|afternoon/i.test(shiftMeta)||/shift\s*2\b/i.test(shiftMeta))shift='Shift 2';
+ else if(/morning/i.test(shiftMeta)||/shift\s*1\b/i.test(shiftMeta))shift='Shift 1';
+ else if(hour!==null)shift=hour>=12?'Shift 2':'Shift 1';
+ else if(shiftText)shift=/^\d+$/.test(shiftText.trim())?'Shift '+shiftText.trim():shiftText;
+ const rawPaper=q.paper??q.paper_no??q.paperNumber??q.paper_number??'';
+ const paperNo=rawPaper!==''?String(rawPaper).replace(/[^0-9]/g,''):(/paper\s*2/i.test(rawMeta)?'2':/paper\s*1/i.test(rawMeta)?'1':null);
+ const subj=q.subject||q.subject_name||'Unknown';
+ return {id:'external-'+String(q.question_id||q.id||i),exam,year,session:session||null,date,shift,paper:paperNo,subject:subjectName(subj),chapter:String(q.chapter||q.chpaterGroup||q.chapter_name||q.chapterName||''),topic:String(q.topic||q.topic_name||q.topicName||''),question_type:type==='mcqm'?'multiple_correct':type==='integer'?'integer':(q.question_type||'single_correct'),question_text:String(q.question_text??q.question_html??q.question??q.content??''),options:opts,diagram:q.diagram||q.figure||null,images:[...(Array.isArray(q.images)?q.images:[]),...(Array.isArray(q.question_images)?q.question_images:[]),...(q.image?[q.image]:[]),...(q.image_url?[q.image_url]:[]),...(q.imageUrl?[q.imageUrl]:[]),...(q.diagram_url?[q.diagram_url]:[]),...(q.figure_url?[q.figure_url]:[])],answer,explanation:String(q.explanation||''),source:{title:paper||String(q.source?.title||'Imported JEE question'),url:q.source?.url||null,page:q.source?.page??null},verification:q.verification||{status:answer?'unverified':'needs_review',notes:answer?'Imported answer; not independently verified.':'Source answer is missing; practice only, not scoreable.'},_sourceType:type,_sourceImages:!!(q.isImgQuestion||q.diagram||q.figure||q.image||q.images)};
+}
+const allowedTags=new Set(['P','BR','DIV','SPAN','B','STRONG','I','EM','U','SUP','SUB','UL','OL','LI','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','IMG','MATH','MI','MN','MO','MS','MTEXT','MROW','MSUP','MSUB','MFRAC','MSQRT','MROOT','MFENCED','MOVER','MUNDER','MTABLE','MTR','MTD']);
+function safeFragment(raw){
+ const parsed=new DOMParser().parseFromString('<div>'+String(raw||'')+'</div>','text/html'),root=document.createDocumentFragment();
+ function copy(node,parent){
+  if(node.nodeType===Node.TEXT_NODE){const value=node.nodeValue.replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g,' ').replace(/[\t\r\n ]+/g,' ');if(value)parent.append(document.createTextNode(value));return}
+  if(node.nodeType!==Node.ELEMENT_NODE)return;
+  if(!allowedTags.has(node.tagName)){node.childNodes.forEach(n=>copy(n,parent));return}
+  if(node.tagName==='BR'&&parent.lastChild?.nodeName==='BR')return;
+  const out=document.createElement(node.tagName.toLowerCase());
+  if(node.tagName==='IMG'){try{const rawSrc=node.getAttribute('src')||'';const u=new URL(rawSrc,document.baseURI);const safeHttps=u.protocol==='https:';const safeData=/^data:image:/i.test(rawSrc);if(!safeHttps&&!safeData)return;out.src=safeData?rawSrc:u.href;out.alt=(node.getAttribute('alt')||'Question figure').slice(0,200);out.loading='lazy';out.decoding='async';out.className='figure';out.referrerPolicy='no-referrer'}catch{return}}
+  node.childNodes.forEach(n=>copy(n,out));
+  if(['P','DIV','SPAN','LI'].includes(node.tagName)&&!out.textContent.trim()&&!out.querySelector('img,math,table'))return;
+  parent.append(out);
+ }
+ parsed.body.firstChild.childNodes.forEach(n=>copy(n,root));return root;
+}
+function addRich(parent,raw){if(raw&&typeof raw==='object'){raw=raw.html??raw.content??raw.text??raw.url??raw.src??raw.path??''}parent.append(safeFragment(raw))}
+function typesetQuestionMath(root){if(!root)return;const run=()=>{if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([root]).catch(()=>{})};if(window.MathJax?.startup?.promise)window.MathJax.startup.promise.then(run);else if(window.MathJax?.typesetPromise)run();else window.addEventListener('load',run,{once:true})}
+function addQuestionImages(parent,q){const candidates=[];if(q.diagram)candidates.push(q.diagram);if(Array.isArray(q.images))candidates.push(...q.images);if(Array.isArray(q.question_images))candidates.push(...q.question_images);if(Array.isArray(q.image))candidates.push(...q.image);else if(q.image)candidates.push(q.image);['image_url','imageUrl','diagram_url','figure_url'].forEach(k=>{if(q[k])candidates.push(q[k])});candidates.forEach((item)=>{const src=typeof item==='string'?item:(item?.url||item?.src||item?.path||item?.uri);if(!src)return;const wrap=document.createElement('div');wrap.className='question-figure-wrap';const img=document.createElement('img');img.className='figure';img.alt=String(item?.alt||'Question diagram');try{img.src=new URL(src,document.baseURI).href;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';wrap.append(img);parent.append(wrap)}catch{}})}
+function render(){
+ const exam=el('exam').value,subject=el('subject').value,year=el('year').value,chapter=el('chapter').value,session=el('session-filter').value,shift=el('shift-filter').value,topic=el('topic-filter').value,paper=el('paper-filter').value,q=el('search').value.toLowerCase();
+ const rows=all.filter(x=>(!exam||x.exam===exam)&&(!subject||x.subject===subject)&&(!year||String(x.year)===year)&&(!chapter||x.chapter===chapter)&&(!session||String(x.session||'').toLowerCase()===session.toLowerCase())&&(!shift||String(x.shift||'')===shift)&&(!topic||x.topic===topic)&&(!paper||String(x.paper||'')===paper)&&(!q||[x.chapter,x.topic,x.question_text].join(' ').toLowerCase().includes(q)));
+ const totalPages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));currentPage=Math.min(currentPage,totalPages-1);const start=currentPage*PAGE_SIZE;const visibleRows=rows.slice(start,start+PAGE_SIZE);
+ el('pager').hidden=rows.length<=PAGE_SIZE;el('page-info').textContent=rows.length?`Showing ${start+1}–${Math.min(start+PAGE_SIZE,rows.length)} of ${rows.length} · Page ${currentPage+1}/${totalPages}`:'';el('prev-page').disabled=currentPage===0;el('next-page').disabled=currentPage>=totalPages-1;
+ el('count').textContent=all.length;el('verified').textContent=all.filter(x=>['verified','answer_checked'].includes(x.verification?.status)).length;
+ if(!rows.length){el('questions').className='empty muted';el('questions').textContent=all.length?'No matching questions.':'No PYQs imported yet.';return}
+ el('questions').className='';el('questions').replaceChildren();
+ visibleRows.forEach((x,i)=>{
+  const card=document.createElement('article');card.className='card question';
+  const h=document.createElement('div');h.className='question-rich';addRich(h,x.question_text);card.append(h);
+  const meta=document.createElement('div');meta.className='tag';meta.textContent=[x.exam,x.year,x.session,x.date,x.shift,x.paper?'Paper '+x.paper:'',x.subject,x.chapter,x.question_type,x.verification?.status].filter(Boolean).join(' · ');card.append(meta);
+  const isSubmitted=!!submitted[x.id],selected=selections[x.id]||(x.question_type==='multiple_correct'?[]:'');
+  const hasAnswer=x.answer!==null&&x.answer!==undefined&&!(Array.isArray(x.answer)&&!x.answer.length);
+  if(x.question_type==='integer'||x.question_type==='numerical'){
+   const inp=document.createElement('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='Enter numerical answer';inp.value=numericInputs[x.id]||'';inp.disabled=isSubmitted;inp.addEventListener('input',()=>numericInputs[x.id]=inp.value);card.append(inp);
+  }else (x.options||[]).forEach(o=>{
+   const b=document.createElement(x.question_type==='multiple_correct'?'label':'button');
+   if(x.question_type==='multiple_correct'){b.className='option';const c=document.createElement('input');c.type='checkbox';c.checked=selected.includes(o.id);c.disabled=isSubmitted;c.addEventListener('change',()=>{const a=new Set(selections[x.id]||[]);c.checked?a.add(o.id):a.delete(o.id);selections[x.id]=[...a];});b.append(c,document.createTextNode(' '+o.id+'. '));addRich(b,o.text)}
+   else{b.type='button';b.className='option'+(selected===o.id?' selected':'');if(isSubmitted&&hasAnswer&&o.id===x.answer)b.classList.add('correct');if(isSubmitted&&selected===o.id&&selected!==x.answer)b.classList.add('incorrect');addRich(b,o.id+'. '+o.text);b.disabled=isSubmitted;b.addEventListener('click',()=>{selections[x.id]=o.id;render()})}
+   card.append(b);
+  });
+  const submit=document.createElement('button');submit.type='button';submit.textContent=isSubmitted?'Submitted':'Submit answer';submit.disabled=isSubmitted||(x.question_type==='integer'||x.question_type==='numerical'?!numericInputs[x.id]:x.question_type==='multiple_correct'?!selected.length:!selected);submit.addEventListener('click',()=>{submitted[x.id]=true;render()});card.append(submit);
+  if(isSubmitted){const result=document.createElement('div');result.className='answer';let outcome='';if(!hasAnswer)outcome='Answer unavailable in imported source. This attempt is not scored. ';else if(x.question_type==='multiple_correct'){const a=[...x.answer].sort().join(','),b=[...selected].sort().join(',');outcome=a===b?'Correct!':'Not quite. Correct options: '+x.answer.join(', ')+'. '}else if(x.question_type==='integer'||x.question_type==='numerical'){outcome='Numerical answer checking is unavailable because this source does not provide a verified answer. '}else outcome=(selected===x.answer?'Correct!':'Not quite. Correct answer: '+x.answer+'. ');result.append(document.createTextNode(outcome));addRich(result,x.explanation||'');card.append(result)}
+  const src=document.createElement('p');src.className='muted';src.textContent=x.source?.title||'Question source';card.append(src);
+  if(x.source?.url){const a=document.createElement('a');a.href=x.source.url;a.target='_blank';a.rel='noopener';a.textContent='Source information';card.append(a)}
+  el('questions').append(card);
+ });
+ typesetQuestionMath(el('questions'));
+}
+// Full-paper practice uses tagged question records; PDF links are not part of the test flow.
+['exam','subject','year','session-filter','shift-filter','chapter','topic-filter','paper-filter','search'].forEach(id=>el(id).addEventListener('input',()=>{currentPage=0;render()}));
+el('prev-page').addEventListener('click',()=>{currentPage=Math.max(0,currentPage-1);render()});el('next-page').addEventListener('click',()=>{currentPage++;render()});
+function fillSelect(id,label,values){const node=el(id);if(!node)return;node.replaceChildren(new Option(label,''));values.forEach(v=>node.append(new Option(typeof v==='object'?v.label:v,typeof v==='object'?v.value:v)))}
+function setRows(rows,source){all=rows.map((x,i)=>{const tagged=normalizeExternal(x,i);return {...x,...tagged,exam:tagged.exam,year:tagged.year||x.year||null,session:tagged.session||x.session||null,date:tagged.date||x.date||null,shift:tagged.shift||x.shift||null,paper:tagged.paper||x.paper||null,subject:tagged.subject,chapter:tagged.chapter||x.chapter||'',topic:tagged.topic||x.topic||''}});bankSource=source;currentPage=0;const years=[...new Set(all.map(x=>x.year).filter(Boolean))].sort((a,b)=>b-a);const chapters=[...new Set(all.map(x=>String(x.chapter||'').trim()).filter(Boolean))].sort();const topics=[...new Set(all.map(x=>String(x.topic||'').trim()).filter(Boolean))].sort();const shifts=[...new Set(all.map(x=>x.shift).filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));fillSelect('year','All years',years);fillSelect('chapter','All chapters',chapters);fillSelect('topic-filter','All topics',topics);fillSelect('shift-filter','All shifts',shifts);fillSelect('paper-year','Select year',years);fillSelect('paper-date','All available dates',[]);fillSelect('paper-shift','All shifts',shifts);refreshPaperDates();fillSelect('topic-chapter','Select chapter',chapters);fillSelect('topic-name','All topics in chapter',topics);el('bank-status').textContent=source==='private'?'Private bank loaded on this device: '+all.length.toLocaleString()+' questions.':source==='public'?'Public question bank loaded: '+all.length.toLocaleString()+' questions.':'Using built-in sample bank: '+all.length+' question.';updatePaperStatus();render()}
+async function boot(){let saved=null,packaged=null;try{saved=await readBank()}catch(e){el('bank-status').textContent='Local question storage is unavailable; loading the bundled bank.'}try{const response=await fetch('data/jee-main-pyqs.json',{cache:'no-store'});if(response.ok){const raw=await response.json();const rows=Array.isArray(raw)?raw:raw.questions;if(Array.isArray(rows)&&rows.length)packaged=rows}}catch(e){}if(saved?.length||packaged?.length){const useSaved=saved?.length>= (packaged?.length||0);const chosen=useSaved?saved:packaged;setRows(chosen,useSaved?'private':'public');el('bank-status').textContent=(useSaved?'Saved question bank':'Bundled PYQ bank')+' loaded: '+all.length.toLocaleString()+' questions. '+(saved?.length&&packaged?.length?'(Using the larger of saved and bundled banks.)':'');return}fetch('data/questions.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>setRows(d,'built-in')).catch(()=>{el('questions').textContent='Could not load question data.'})}
+el('import-bank').addEventListener('click',async()=>{const file=el('bank-file').files[0];if(!file){el('bank-status').textContent='Choose the extracted jee-pyq-extracted.json file first.';return}try{el('bank-status').textContent='Reading and preparing question bank…';const raw=JSON.parse(await file.text());const src=Array.isArray(raw)?raw:raw.questions;if(!Array.isArray(src))throw Error('JSON does not contain a questions array');const rows=src.map(normalizeExternal).filter(q=>q.question_text.trim());await saveBank(rows);setRows(rows,'private')}catch(e){el('bank-status').textContent='Import failed: '+e.message}});
+el('clear-bank').addEventListener('click',async()=>{await deleteBank();setRows([], 'built-in');fetch('data/questions.json').then(r=>r.json()).then(d=>setRows(d,'built-in'))});
+const themeKey='jee-master-theme';function applyTheme(t){document.body.dataset.theme=t;el('theme-toggle').textContent=t==='dark'?'☀️ Light mode':'🌙 Dark mode';document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#0b1020':'#f4f6fb'}
+let savedTheme='dark';try{savedTheme=localStorage.getItem(themeKey)||'dark'}catch{}applyTheme(savedTheme);el('theme-toggle').addEventListener('click',()=>{const next=document.body.dataset.theme==='dark'?'light':'dark';applyTheme(next);try{localStorage.setItem(themeKey,next)}catch{}});
+
+/* Full-screen timed JEE test engine */
+window.addEventListener('DOMContentLoaded',renderAttemptHistory);
+let testRows=[],testIndex=0,testSeconds=10800,testDurationMinutes=180,testTimer=null,testAnswers={},testReview={},testSubmitted=false,testModeTitle='JEE Practice Test';
+const testSubjects=['Physics','Chemistry','Mathematics'];
+function currentTestRows(){const exam=el('exam').value,subject=el('subject').value,year=el('year').value,chapter=el('chapter').value,session=el('session-filter').value,shift=el('shift-filter').value,topic=el('topic-filter').value,paper=el('paper-filter').value,term=el('search').value.toLowerCase();return all.filter(x=>(!exam||x.exam===exam)&&(!subject||x.subject===subject)&&(!year||String(x.year)===year)&&(!chapter||x.chapter===chapter)&&(!session||String(x.session||'').toLowerCase()===session.toLowerCase())&&(!shift||String(x.shift||'')===shift)&&(!topic||x.topic===topic)&&(!paper||String(x.paper||'')===paper)&&(!term||[x.chapter,x.topic,x.question_text].join(' ').toLowerCase().includes(term)));}
+function startPracticeSession(rows,title,duration){testRows=rows;if(!testRows.length)return false;testModeTitle=title||'JEE Practice Test';testIndex=0;testDurationMinutes=Number(duration||60);testSeconds=testDurationMinutes*60;testAnswers={};testReview={};testSubmitted=false;clearInterval(testTimer);el('exam-workspace').classList.add('active');document.body.style.overflow='hidden';renderExam();testTimer=setInterval(()=>{if(testSeconds>0){testSeconds--;updateClock()}else submitTest(true)},1000);updateClock();return true;}
+function shuffleRows(rows){const out=[...rows];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
+function startTest(){
+ const subjects=['Physics','Chemistry','Mathematics'];
+ const mainRows=all.filter(q=>/^(JEE_MAIN|JEE MAIN|MAIN)$/i.test(String(q.exam||'').trim())&&subjects.includes(subjectName(q.subject))&&q.question_text&&String(q.question_text).trim());
+ const chosen=[];const counts=[];
+ subjects.forEach(subject=>{
+  const pool=mainRows.filter(q=>q.subject===subject),sample=shuffleRows(pool).slice(0,25);
+  counts.push(subject+': '+pool.length);
+  chosen.push(...sample);
+ });
+ if(chosen.length!==75){
+  el('test-ready').textContent='A 75-question JEE Main mock needs at least 25 loaded PYQs in each subject. Available — '+counts.join(' · ')+'. Import more JEE Main PYQs to start.';
+  return;
+ }
+ const examPaper=shuffleRows(chosen.slice(0,25)).concat(shuffleRows(chosen.slice(25,50)),shuffleRows(chosen.slice(50,75)));
+ startPracticeSession(examPaper,'JEE Main Mock Test · Random 75 PYQs',180);
+ el('test-ready').textContent='Fresh random paper generated: 25 Physics + 25 Chemistry + 25 Mathematics PYQs · 180 minutes. Start again for a different set.';
+}
+function updateClock(){const m=Math.floor(testSeconds/60),s=testSeconds%60;el('exam-clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');el('exam-clock').style.color=testSeconds<300?'#b42318':'#182b49';}
+function testStatus(i){const a=testAnswers[testRows[i].id],has=a!==undefined&&a!==''&&!(Array.isArray(a)&&!a.length),rev=!!testReview[i];return has&&rev?'both':has?'answered':rev?'review':'blank';}
+function renderExam(){const q=testRows[testIndex];if(!q)return;el('exam-top-title').textContent=testModeTitle|| (q.exam==='JEE_ADVANCED'?'JEE Advanced Practice Test':'JEE Main Practice Test');el('exam-progress').textContent='Question '+(testIndex+1)+' of '+testRows.length;el('exam-q-number').textContent='Question No. '+(testIndex+1);el('exam-section-label').textContent=q.subject||'Other';el('exam-q-type').textContent=({single_correct:'Single Correct',multiple_correct:'Multiple Correct',integer:'Numerical Answer',numerical:'Numerical Answer'})[q.question_type]||'Question';el('exam-question').replaceChildren();addRich(el('exam-question'),q.question_text||'');addQuestionImages(el('exam-question'),q);const meta=document.createElement('div');meta.style.cssText='font-size:12px;color:#68758a;margin:0 0 15px';meta.textContent=[q.year,q.chapter,q.topic].filter(Boolean).join(' · ');el('exam-question').prepend(meta);if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([el('exam-question')]).catch(()=>{});const area=el('exam-answer-area');area.replaceChildren();const selected=testAnswers[q.id];if(q.question_type==='integer'||q.question_type==='numerical'){const inp=document.createElement('input');inp.className='exam-numeric';inp.placeholder='Enter numerical answer';inp.inputMode='decimal';inp.value=selected??'';inp.addEventListener('input',()=>testAnswers[q.id]=inp.value);area.append(inp)}else (q.options||[]).forEach(o=>{const lab=document.createElement('label');lab.className='exam-option'+((Array.isArray(selected)?selected.includes(o.id):selected===o.id)?' chosen':'');const input=document.createElement('input');input.type=q.question_type==='multiple_correct'?'checkbox':'radio';input.name='exam-answer';input.checked=Array.isArray(selected)?selected.includes(o.id):selected===o.id;input.addEventListener('change',()=>{if(q.question_type==='multiple_correct'){const set=new Set(testAnswers[q.id]||[]);input.checked?set.add(o.id):set.delete(o.id);testAnswers[q.id]=[...set]}else testAnswers[q.id]=o.id;renderExam()});lab.append(input);const textNode=document.createElement('span');textNode.textContent=o.id+'. ';lab.append(textNode);addRich(lab,o.text);area.append(lab)});el('exam-subject-tabs').replaceChildren();testSubjects.forEach(s=>{const b=document.createElement('button');b.textContent=s;b.className=q.subject===s?'active':'';b.addEventListener('click',()=>{const idx=testRows.findIndex((x,i)=>x.subject===s&&i>testIndex);const first=testRows.findIndex(x=>x.subject===s);testIndex=idx>=0?idx:first>=0?first:testIndex;renderExam()});el('exam-subject-tabs').append(b)});el('exam-palette').replaceChildren();testRows.forEach((x,i)=>{const b=document.createElement('button');b.textContent=i+1;b.className=testStatus(i)+(i===testIndex?' current':'');b.addEventListener('click',()=>{testIndex=i;renderExam()});el('exam-palette').append(b)});el('exam-review').textContent=testReview[testIndex]?'Unmark Review & Next':'Mark for Review & Next';el('exam-prev').disabled=testIndex===0;typesetQuestionMath(el('exam-question'));typesetQuestionMath(area);}
+function nextExam(){if(testIndex<testRows.length-1)testIndex++;renderExam()}
+function saveNext(){delete testReview[testIndex];nextExam()}
+const attemptStoreKey='jee-pre-mock-attempts-v1';
+function readAttempts(){try{return JSON.parse(localStorage.getItem(attemptStoreKey)||'[]')}catch{return []}}
+function writeAttempt(attempt){const rows=readAttempts();rows.unshift(attempt);for(const limit of [10,5,1]){try{localStorage.setItem(attemptStoreKey,JSON.stringify(rows.slice(0,limit)));return true}catch(e){}}console.warn('Mock result could not be saved: device storage is full');return false}
+function answerHasValue(a){return a!==undefined&&a!==null&&a!==''&&!(Array.isArray(a)&&!a.length)}
+function answerIsCorrect(q,a){if(!answerHasValue(a)||q.answer===null||q.answer===undefined)return false;return Array.isArray(q.answer)?Array.isArray(a)&&[...a].sort().join('|')===[...q.answer].sort().join('|'):String(a).trim()===String(q.answer).trim()}
+function subjectBreakdown(rows,answers){return testSubjects.map(subject=>{const group=rows.filter(q=>q.subject===subject);let correct=0,wrong=0,unattempted=0,unscored=0;group.forEach(q=>{const a=answers[q.id];if(!answerHasValue(a)){unattempted++;return}if(q.answer===null||q.answer===undefined){unscored++;return}answerIsCorrect(q,a)?correct++:wrong++});return {subject,total:group.length,correct,wrong,unattempted,unscored,score:correct*4-wrong}})}
+function showAttemptAnalysis(attempt,index=0){
+ const panel=document.getElementById('mock-analysis');if(!panel)return;panel.replaceChildren();panel.hidden=false;
+ const heading=document.createElement('h2');heading.textContent=attempt.title+' · Analysis';panel.append(heading);
+ const meta=document.createElement('p');meta.className='muted';meta.textContent=new Date(attempt.date).toLocaleString()+' · '+attempt.questions.length+' questions · '+attempt.duration+' min';panel.append(meta);
+ const stats=document.createElement('div');stats.className='mock-analysis-stats';
+ [[attempt.score,'Score'],[attempt.correct,'Correct'],[attempt.wrong,'Incorrect'],[attempt.unattempted,'Unattempted'],[attempt.accuracy+'%','Accuracy']].forEach(([v,l])=>{const c=document.createElement('div');c.className='card';const b=document.createElement('b');b.textContent=v;c.append(b,document.createElement('br'),document.createTextNode(l));stats.append(c)});panel.append(stats);
+ const sub=document.createElement('h3');sub.textContent='Subject-wise performance';panel.append(sub);
+ const table=document.createElement('div');table.className='mock-subject-grid';attempt.subjects.forEach(x=>{const c=document.createElement('div');c.className='card';const h=document.createElement('b');h.textContent=x.subject;c.append(h);const p=document.createElement('p');p.textContent='Score '+x.score+' · Correct '+x.correct+' · Wrong '+x.wrong+' · Unattempted '+x.unattempted;c.append(p);const pct=x.total?Math.round(x.correct/x.total*100):0;const small=document.createElement('small');small.textContent='Correctness: '+pct+'%';c.append(small);table.append(c)});panel.append(table);
+ const reviewHead=document.createElement('h3');reviewHead.textContent='Question review';panel.append(reviewHead);
+ const nav=document.createElement('div');nav.className='mock-analysis-nav card';
+ const prev=document.createElement('button');prev.type='button';prev.textContent='← Previous';prev.disabled=index<=0;
+ const count=document.createElement('b');count.textContent='Question '+(index+1)+' of '+attempt.questions.length;
+ const next=document.createElement('button');next.type='button';next.textContent='Next →';next.disabled=index>=attempt.questions.length-1;
+ const picker=document.createElement('select');picker.setAttribute('aria-label','Choose question');attempt.questions.forEach((q,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent='Q'+(i+1)+' · '+(q.result||'Unscored');picker.append(o)});picker.value=String(index);
+ nav.append(prev,count,next,picker);panel.append(nav);
+ const q=attempt.questions[index];if(q){const card=document.createElement('article');card.className='card mock-review-question';const top=document.createElement('b');top.textContent='Q'+(index+1)+' · '+(q.subject||'Other')+' · '+(q.result||'Unscored');card.append(top);const body=document.createElement('div');body.className='question-rich';addRich(body,q.question_text||'');card.append(body);(q.options||[]).forEach(o=>{const opt=document.createElement('div');opt.className='mock-review-option';opt.textContent=o.id+'. ';addRich(opt,o.text);card.append(opt)});const your=document.createElement('p');your.textContent='Your answer: '+(Array.isArray(q.userAnswer)?q.userAnswer.join(', '):(q.userAnswer??'Not attempted'));card.append(your);const correct=document.createElement('p');correct.textContent='Correct answer: '+(Array.isArray(q.answer)?q.answer.join(', '):(q.answer??'Not available'));card.append(correct);if(q.explanation){const exp=document.createElement('div');exp.className='muted';addRich(exp,q.explanation);card.append(exp)}if(q.source?.title){const src=document.createElement('small');src.textContent='Source: '+q.source.title;card.append(src)}panel.append(card)}
+ const move=n=>showAttemptAnalysis(attempt,Math.max(0,Math.min(attempt.questions.length-1,n)));
+ prev.addEventListener('click',()=>move(index-1));next.addEventListener('click',()=>move(index+1));picker.addEventListener('change',()=>move(Number(picker.value)));
+ panel.scrollIntoView({behavior:'smooth'});typesetQuestionMath(panel);
+}
+function renderAttemptHistory(){let panel=document.getElementById('mock-history');if(!panel){panel=document.createElement('section');panel.id='mock-history';panel.className='card';panel.innerHTML='<h2>Mock test history</h2><p class="muted">Your completed mock tests are stored on this device.</p><div id="mock-history-list"></div><div id="mock-analysis" hidden></div>';document.querySelector('main').append(panel)}
+ const list=panel.querySelector('#mock-history-list');list.replaceChildren();const attempts=readAttempts();if(!attempts.length){const p=document.createElement('p');p.className='muted';p.textContent='No completed tests yet. Your results will appear here after submission.';list.append(p);return}
+ attempts.forEach(a=>{const row=document.createElement('div');row.className='mock-history-row';const info=document.createElement('div');const b=document.createElement('b');b.textContent=a.title;const p=document.createElement('p');p.className='muted';p.textContent=new Date(a.date).toLocaleString()+' · Score '+a.score+' · Accuracy '+a.accuracy+'%';info.append(b,p);const view=document.createElement('button');view.type='button';view.textContent='View analysis';view.addEventListener('click',()=>showAttemptAnalysis(a));row.append(info,view);list.append(row)});
+}
+function submitTest(auto=false){if(testSubmitted)return;if(!auto&&!confirm('Submit your test now? You cannot change answers after submission.'))return;testSubmitted=true;clearInterval(testTimer);let correct=0,wrong=0,unattempted=0,unscored=0;testRows.forEach(q=>{const a=testAnswers[q.id];if(!answerHasValue(a)){unattempted++;return}if(q.answer===null||q.answer===undefined){unscored++;return}answerIsCorrect(q,a)?correct++:wrong++});const score=correct*4-wrong,subjects=subjectBreakdown(testRows,testAnswers),attempt={id:Date.now(),date:new Date().toISOString(),title:testModeTitle,duration:testDurationMinutes,score,correct,wrong,unattempted,unscored,accuracy:(correct+wrong)?Math.round(correct/(correct+wrong)*100):0,subjects,questions:testRows.map(q=>({...q,userAnswer:testAnswers[q.id]??null,result:!answerHasValue(testAnswers[q.id])?'Unattempted':q.answer===null||q.answer===undefined?'Unscored':answerIsCorrect(q,testAnswers[q.id])?'Correct':'Incorrect'}))};writeAttempt(attempt);el('exam-workspace').classList.remove('active');document.body.style.overflow='';const result=document.createElement('section');result.id='exam-result';result.style.display='block';result.className='card';result.innerHTML='<h2>Test submitted</h2><p>Your attempt and answers have been saved on this device.</p><div class="mock-analysis-stats"><div class="card"><b>'+score+'</b><br>Score / '+(testRows.length*4)+'</div><div class="card"><b>'+correct+'</b><br>Correct</div><div class="card"><b>'+wrong+'</b><br>Incorrect</div><div class="card"><b>'+unattempted+'</b><br>Unattempted</div><div class="card"><b>'+attempt.accuracy+'%</b><br>Accuracy</div></div><p>Questions with missing source answers: '+unscored+'. These were excluded from scoring.</p><button id="open-saved-analysis">View detailed analysis</button> <button id="close-test-result">Back to practice</button>';const old=el('exam-result');if(old)old.remove();document.querySelector('main').prepend(result);el('open-saved-analysis').onclick=()=>{result.remove();renderAttemptHistory();showAttemptAnalysis(attempt)};el('close-test-result').onclick=()=>{result.remove();renderAttemptHistory()};renderAttemptHistory();showAttemptAnalysis(attempt);}
+function refreshPaperDates(){const ex=el('paper-exam').value,yr=el('paper-year').value,se=el('paper-session').value;const dates=[...new Set(all.filter(x=>x.exam===ex&&(!yr||String(x.year)===yr)&&(!se||String(x.session||'').toLowerCase()===se.toLowerCase())&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.date||''))).map(x=>String(x.date)))].sort();const node=el('paper-date'),previous=node.value;fillSelect('paper-date','All available dates',dates.map(d=>({value:d,label:new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})})));[...node.options].forEach(o=>{if(o.value&&o.value===previous)node.value=previous})}
+function updatePaperStatus(){const ex=el('paper-exam').value,yr=el('paper-year').value,se=el('paper-session').value,dt=el('paper-date').value,sh=el('paper-shift').value,pn=el('paper-number').value;const n=all.filter(x=>x.exam===ex&&(!yr||String(x.year)===yr)&&(!se||String(x.session||'').toLowerCase()===se.toLowerCase())&&(!dt||String(x.date||'')===dt)&&(!sh||String(x.shift||'')===sh)&&(!pn||String(x.paper||'')===pn)).length;el('paper-bank-status').textContent=n?n+' questions match the selected paper filters.':'No questions match. Dates shown are only those detected in the loaded tags.';el('start-paper-bank').disabled=!n}
+function startSelectedPaper(){const ex=el('paper-exam').value,yr=el('paper-year').value,se=el('paper-session').value,dt=el('paper-date').value,sh=el('paper-shift').value,pn=el('paper-number').value;if(!yr){el('paper-bank-status').textContent='Select a year first.';return}testRows=all.filter(x=>x.exam===ex&&String(x.year)===yr&&(!se||String(x.session||'').toLowerCase()===se.toLowerCase())&&(!dt||String(x.date||'')===dt)&&(!sh||String(x.shift||'')===sh)&&(!pn||String(x.paper||'')===pn));if(!testRows.length){updatePaperStatus();return}testModeTitle=(ex==='JEE_ADVANCED'?'JEE Advanced':'JEE Main')+' · '+yr+(se?' · '+se:'')+(sh?' · '+sh:'')+(pn?' · Paper '+pn:'')+' PYQ Test';testIndex=0;testSeconds=Number(el('test-duration').value)*60;testAnswers={};testReview={};testSubmitted=false;el('exam-workspace').classList.add('active');document.body.style.overflow='hidden';renderExam();clearInterval(testTimer);testTimer=setInterval(()=>{if(testSeconds>0){testSeconds--;updateClock()}else submitTest(true)},1000);updateClock()}
+['paper-exam','paper-year','paper-session'].forEach(id=>el(id).addEventListener('change',()=>{refreshPaperDates();updatePaperStatus()}));['paper-date','paper-shift','paper-number'].forEach(id=>el(id).addEventListener('change',updatePaperStatus));el('start-paper-bank').addEventListener('click',startSelectedPaper);
+el('topic-subject').addEventListener('change',()=>{const subj=el('topic-subject').value;fillSelect('topic-chapter','Select chapter',[...new Set(all.filter(x=>!subj||x.subject===subj).map(x=>x.chapter).filter(Boolean))].sort());fillSelect('topic-name','All topics in chapter',[...new Set(all.filter(x=>!subj||x.subject===subj).map(x=>x.topic).filter(Boolean))].sort())});
+el('topic-chapter').addEventListener('change',()=>{const subj=el('topic-subject').value,chap=el('topic-chapter').value;fillSelect('topic-name','All topics in chapter',[...new Set(all.filter(x=>(!subj||x.subject===subj)&&(!chap||x.chapter===chap)).map(x=>x.topic).filter(Boolean))].sort())});
+el('start-topic-practice').addEventListener('click',()=>{const subj=el('topic-subject').value,chap=el('topic-chapter').value,top=el('topic-name').value;if(!subj||!chap){el('topic-status').textContent='Select a subject and chapter first.';return}const rows=all.filter(x=>x.subject===subj&&x.chapter===chap&&(!top||x.topic===top));if(!rows.length){el('topic-status').textContent='No questions found for this chapter/topic. Check the imported chapter tags.';return}const label=subj+' · '+chap+(top?' · '+top:'');el('topic-status').textContent=rows.length+' questions loaded. Opening the CBT practice screen…';startPracticeSession(rows,'Chapter Practice · '+label,Math.max(15,Math.min(60,Math.ceil(rows.length*2))));});
+el('start-test').addEventListener('click',startTest);el('exam-prev').addEventListener('click',()=>{testIndex=Math.max(0,testIndex-1);renderExam()});el('exam-save').addEventListener('click',saveNext);el('exam-review').addEventListener('click',()=>{testReview[testIndex]=!testReview[testIndex];nextExam()});el('exam-clear').addEventListener('click',()=>{delete testAnswers[testRows[testIndex].id];renderExam()});el('exam-submit').addEventListener('click',()=>submitTest(false));
+
+
+/* Secure private-bank connection: token stays on the backend */
+el('connect-private').addEventListener('click',async()=>{const base=el('backend-url').value.trim().replace(/\/$/,'');const pass=el('backend-password').value;if(!/^https:\/\//i.test(base)||!pass){el('connection-status').textContent='Enter your Worker HTTPS URL and app passphrase.';return}try{el('connection-status').textContent='Connecting securely and downloading the private question bank…';const response=await fetch(base+'/api/questions',{headers:{'X-App-Password':pass}});if(!response.ok)throw new Error(response.status===401?'Access denied. Check your app passphrase.':'Backend error '+response.status+'. Check Worker deployment and GitHub token.');const raw=await response.json();const src=Array.isArray(raw)?raw:raw.questions;if(!Array.isArray(src))throw new Error('Backend returned JSON without a questions array.');const rows=src.map(normalizeExternal).filter(q=>q.question_text.trim());await saveBank(rows);setRows(rows,'private');sessionStorage.setItem('jee-pre-backend-url',base);sessionStorage.setItem('jee-pre-app-password',pass);el('connection-status').textContent='Connected. '+rows.length.toLocaleString()+' private JEE Main questions loaded from your private repository.';el('backend-password').value=''}catch(e){el('connection-status').textContent='Connection failed: '+e.message}});
+try{const savedUrl=sessionStorage.getItem('jee-pre-backend-url');if(savedUrl)el('backend-url').value=savedUrl}catch{}
+
+
+// Focus the home screen on practice choices; reveal the question list on demand.
+const questionBankSection=el('question-bank');
+function openQuestionBank(){questionBankSection.classList.add('is-open');questionBankSection.scrollIntoView({behavior:'smooth',block:'start'});}
+el('nav-question-bank').addEventListener('click',openQuestionBank);
+
+
+/* PWA install action shown in the top bar */
+let pendingInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();pendingInstallPrompt=event;el('install-app').textContent='↓ Install app'});
+el('install-app').addEventListener('click',async()=>{
+ if(pendingInstallPrompt){pendingInstallPrompt.prompt();await pendingInstallPrompt.userChoice;pendingInstallPrompt=null;return}
+ if(window.matchMedia('(display-mode: standalone)').matches){el('install-app').textContent='App installed';return}
+ alert('To install JEE PRE: open your browser menu (⋮), then choose “Install app” or “Add to Home screen”.');
+});
+window.addEventListener('appinstalled',()=>{el('install-app').textContent='App installed'});
+
+/* Native Android app updater */
+(async()=>{
+ const b=document.getElementById('update-app');
+ const native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+ if(!native||!b)return;
+ document.body.classList.add('native-app');
+ b.hidden=false;b.textContent='Checking updates…';
+ let apkUrl='';
+ try{
+  const pair=await Promise.all([fetch('./app-version.json',{cache:'no-store'}),fetch('https://api.github.com/repos/echo-kernel/Jee-master-web/releases/tags/android-latest',{cache:'no-store'})]);
+  if(!pair[0].ok||!pair[1].ok)throw Error('Update check unavailable');
+  const local=await pair[0].json(),release=await pair[1].json();
+  const m=String(release.body||'').match(/Build:\s*(\d+)/i);
+  const latest=m?Number(m[1]):0, current=Number(local.build||0);
+  const asset=(release.assets||[]).find(x=>x.name==='app-debug.apk');
+  if(!asset)throw Error('APK not found');apkUrl=asset.browser_download_url;
+  if(latest>current){b.textContent='Update available · v'+latest;b.disabled=false;}
+  else{b.textContent='App is up to date';b.disabled=true;}
+ }catch(e){b.textContent='Update check failed';b.title=e.message;}
+ b.addEventListener('click',async()=>{
+  if(!apkUrl){b.textContent='Retry by reopening app';return;}
+  try{const p=window.Capacitor?.Plugins?.Browser;if(p?.open)await p.open({url:apkUrl});else window.open(apkUrl,'_system');}
+  catch(e){window.open(apkUrl,'_system');}
+ });
+})();
+boot();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>, '
+<script>
+const mainNode=document.querySelector('main');
+const heroNode=mainNode.querySelector('.hero');
+const tilesNode=mainNode.querySelector('.home-tiles');
+const statsNode=mainNode.querySelector('.stats');
+const testLauncherNode=document.getElementById('test-launcher');
+const paperNode=document.getElementById('full-paper-solver');
+const topicNode=document.getElementById('topic-practice');
+const practiceNode=document.getElementById('questions')?.closest('.card');
+const bankNode=document.getElementById('private-bank');
+const privateConnectionNode=document.getElementById('private-connection');
+const sourceNode=document.getElementById('pyq-sources-title')?.closest('.card');
+const diagramNode=[...mainNode.children].find(x=>x.textContent.includes('Diagram support'));
+if(heroNode){heroNode.querySelector('.eyebrow').textContent='JEE MAIN  ·  JEE ADVANCED';heroNode.querySelector('h2').innerHTML='Your next JEE rank<br>starts with today.';heroNode.querySelector('p').textContent='Learn concepts, practise real previous-year questions and build exam confidence—one focused session at a time.';heroNode.querySelector('.hero-actions').innerHTML='<a href="#topic-practice">Start learning</a><a href="#full-paper-solver">Explore PYQ papers</a>';heroNode.querySelector('.hero-mark').textContent='∑';}
+if(statsNode)statsNode.querySelectorAll('.stat span')[0].textContent='Questions in your bank';
+if(practiceNode){const h=practiceNode.querySelector('h2');if(h){h.id='practice';h.textContent='Practice questions';}}
+if(bankNode)bankNode.hidden=true;
+if(privateConnectionNode)privateConnectionNode.hidden=true;
+if(sourceNode)sourceNode.hidden=true;
+if(diagramNode)diagramNode.hidden=true;
+[heroNode,tilesNode,statsNode,testLauncherNode,paperNode,topicNode,practiceNode].filter(Boolean).forEach(n=>mainNode.appendChild(n));
+const quickSubjects=document.createElement('section');quickSubjects.className='subject-shortcuts';quickSubjects.innerHTML='<div class="section-heading"><div><span class="section-kicker">YOUR SUBJECTS</span><h2>Choose a subject</h2></div><span class="section-note">JEE Main + Advanced</span></div><div class="subject-shortcut-grid"><button type="button" data-subject="Physics"><span class="subject-symbol">Φ</span><b>Physics</b><small>Concepts & numericals</small><i>Start practice →</i></button><button type="button" data-subject="Chemistry"><span class="subject-symbol">⚗</span><b>Chemistry</b><small>Physical · Organic · Inorganic</small><i>Start practice →</i></button><button type="button" data-subject="Mathematics"><span class="subject-symbol">∑</span><b>Mathematics</b><small>Problems & problem solving</small><i>Start practice →</i></button></div>';
+if(tilesNode)mainNode.insertBefore(quickSubjects,statsNode||testLauncherNode||null);else mainNode.insertBefore(quickSubjects,statsNode||null);
+quickSubjects.querySelectorAll('button[data-subject]').forEach(btn=>btn.addEventListener('click',()=>{const picker=document.getElementById('topic-subject');if(picker){picker.value=btn.dataset.subject;picker.dispatchEvent(new Event('change',{bubbles:true}));}topicNode?.scrollIntoView({behavior:'smooth',block:'start'});}));
+const bottomNav=document.createElement('nav');bottomNav.className='mobile-bottom-nav';bottomNav.setAttribute('aria-label','Main navigation');bottomNav.innerHTML='<a href="#dashboard"><span>⌂</span>Home</a><a href="#topic-practice"><span>▦</span>Practice</a><a href="#full-paper-solver"><span>▤</span>PYQs</a><a href="#test-launcher"><span>◷</span>Mock</a>';
+document.body.appendChild(bottomNav);
+let all=[];const selections={},submitted={},numericInputs={};let bankSource='built-in',currentPage=0;const PAGE_SIZE=50;
+const el=id=>document.getElementById(id);
+const DB_NAME='jee-master-private-bank',STORE='questions';
+function openBank(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function saveBank(rows){const db=await openBank();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(rows,'all');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
+async function readBank(){const db=await openBank();const rows=await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly');const req=tx.objectStore(STORE).get('all');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});db.close();return rows||null}
+async function deleteBank(){const db=await openBank();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete('all');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
+function subjectName(s){const v=String(s||'').trim().toLowerCase().replace(/[_-]+/g,' ');if(/^(physics|phy)$/.test(v))return 'Physics';if(/^(chemistry|chem)$/.test(v))return 'Chemistry';if(/^(mathematics|maths|math|mathematical)$/.test(v))return 'Mathematics';return s||'Unknown'}
+function normalizeExternal(q,i){
+ const opts=Array.isArray(q.options)?q.options.map((o,j)=>({id:String(o.identifier??o.id??String.fromCharCode(65+j)),text:(()=>{const v=o.content??o.text??'';return typeof v==='object'?(v.html??v.content??v.text??''):String(v)})()})):[];
+ const corr=Array.isArray(q.correct_options)?q.correct_options.map(String):[];
+ const type=String(q.type||q.question_type||'').toLowerCase();
+ let answer=q.answer??null;
+ if(type==='mcq'&&corr.length===1)answer=corr[0];
+ else if(type==='mcqm'&&corr.length)answer=corr;
+ const paper=String(q.paperTitle||q.paper_title||q.paper_name||q.paperName||q.source?.title||q.source_title||'');
+ const tags=[q.tags,q.tag,q.metadata,q.exam_tag,q.paper_tag].flatMap(v=>Array.isArray(v)?v:[v]).filter(Boolean).join(' · ');
+ const meta=[q.exam,q.exam_type,q.examType,q.exam_name,q.title,q.name,paper,tags].filter(Boolean).join(' · ');
+ const rawExam=meta.toLowerCase();
+ const exam=/advanced|jee\s*adv/i.test(rawExam)?'JEE_ADVANCED':'JEE_MAIN';
+ const rawDate=String(q.examDate||q.exam_date||q.date||q.examDateString||'');
+ const rawMeta=meta+' · '+rawDate;
+ const yearMatch=rawMeta.match(/\b(20\d{2})\b/);
+ const year=Number(q.year||q.exam_year||(yearMatch&&yearMatch[1]))||null;
+ const monthMatch=rawMeta.match(/\b(January|Jan|February|Feb|March|Mar|April|Apr|May|June|Jun|July|Jul|August|Aug|September|Sep|October|Oct|November|Nov|December|Dec)\b/i);
+ const monthName=monthMatch?monthMatch[1].toLowerCase():'';
+ let session=String(q.session||q.session_name||q.sessionName||q.month||q.attempt||'');
+ if(!session&&/jan/.test(monthName))session='January';
+ if(!session&&/apr/.test(monthName))session='April';
+ if(!session&&/jan/i.test(rawMeta))session='January';
+ if(!session&&/apr/i.test(rawMeta))session='April';
+ const dateTime=rawMeta.match(/(20\d{2})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+ const dateNamed=rawMeta.match(/(\d{1,2})(?:st|nd|rd|th)?[\s-]+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:[\s,-]+(20\d{2}))?/i);
+ let date=null,hour=null;
+ if(dateTime){date=dateTime[1]+'-'+dateTime[2].padStart(2,'0')+'-'+dateTime[3].padStart(2,'0');hour=Number(dateTime[4]);if(!session&&dateTime[2]==='01')session='January';if(!session&&dateTime[2]==='04')session='April'}
+ else if(dateNamed){const m=new Date(dateNamed[2]+' 1, 2000').getMonth()+1;const y=Number(dateNamed[3]||year);date=y?y+'-'+String(m).padStart(2,'0')+'-'+String(Number(dateNamed[1])).padStart(2,'0'):null;if(!session&&m===1)session='January';if(!session&&m===4)session='April'}
+ if(!date&&rawDate){const parsed=new Date(rawDate);if(!Number.isNaN(parsed.getTime()))date=parsed.getFullYear()+'-'+String(parsed.getMonth()+1).padStart(2,'0')+'-'+String(parsed.getDate()).padStart(2,'0')}
+ const shiftText=String(q.shift??q.shift_no??q.shiftNumber??q.shift_name??'');
+ const shiftMeta=rawMeta+' '+shiftText;
+ let shift=null;
+ if(/evening|afternoon/i.test(shiftMeta)||/shift\s*2\b/i.test(shiftMeta))shift='Shift 2';
+ else if(/morning/i.test(shiftMeta)||/shift\s*1\b/i.test(shiftMeta))shift='Shift 1';
+ else if(hour!==null)shift=hour>=12?'Shift 2':'Shift 1';
+ else if(shiftText)shift=/^\d+$/.test(shiftText.trim())?'Shift '+shiftText.trim():shiftText;
+ const rawPaper=q.paper??q.paper_no??q.paperNumber??q.paper_number??'';
+ const paperNo=rawPaper!==''?String(rawPaper).replace(/[^0-9]/g,''):(/paper\s*2/i.test(rawMeta)?'2':/paper\s*1/i.test(rawMeta)?'1':null);
+ const subj=q.subject||q.subject_name||'Unknown';
+ return {id:'external-'+String(q.question_id||q.id||i),exam,year,session:session||null,date,shift,paper:paperNo,subject:subjectName(subj),chapter:String(q.chapter||q.chpaterGroup||q.chapter_name||q.chapterName||''),topic:String(q.topic||q.topic_name||q.topicName||''),question_type:type==='mcqm'?'multiple_correct':type==='integer'?'integer':(q.question_type||'single_correct'),question_text:String(q.question_text??q.question_html??q.question??q.content??''),options:opts,diagram:q.diagram||q.figure||null,images:[...(Array.isArray(q.images)?q.images:[]),...(Array.isArray(q.question_images)?q.question_images:[]),...(q.image?[q.image]:[]),...(q.image_url?[q.image_url]:[]),...(q.imageUrl?[q.imageUrl]:[]),...(q.diagram_url?[q.diagram_url]:[]),...(q.figure_url?[q.figure_url]:[])],answer,explanation:String(q.explanation||''),source:{title:paper||String(q.source?.title||'Imported JEE question'),url:q.source?.url||null,page:q.source?.page??null},verification:q.verification||{status:answer?'unverified':'needs_review',notes:answer?'Imported answer; not independently verified.':'Source answer is missing; practice only, not scoreable.'},_sourceType:type,_sourceImages:!!(q.isImgQuestion||q.diagram||q.figure||q.image||q.images)};
+}
+const allowedTags=new Set(['P','BR','DIV','SPAN','B','STRONG','I','EM','U','SUP','SUB','UL','OL','LI','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','IMG','MATH','MI','MN','MO','MS','MTEXT','MROW','MSUP','MSUB','MFRAC','MSQRT','MROOT','MFENCED','MOVER','MUNDER','MTABLE','MTR','MTD']);
+function safeFragment(raw){
+ const parsed=new DOMParser().parseFromString('<div>'+String(raw||'')+'</div>','text/html'),root=document.createDocumentFragment();
+ function copy(node,parent){
+  if(node.nodeType===Node.TEXT_NODE){const value=node.nodeValue.replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g,' ').replace(/[\t\r\n ]+/g,' ');if(value)parent.append(document.createTextNode(value));return}
+  if(node.nodeType!==Node.ELEMENT_NODE)return;
+  if(!allowedTags.has(node.tagName)){node.childNodes.forEach(n=>copy(n,parent));return}
+  if(node.tagName==='BR'&&parent.lastChild?.nodeName==='BR')return;
+  const out=document.createElement(node.tagName.toLowerCase());
+  if(node.tagName==='IMG'){try{const rawSrc=node.getAttribute('src')||'';const u=new URL(rawSrc,document.baseURI);const safeHttps=u.protocol==='https:';const safeData=/^data:image:/i.test(rawSrc);if(!safeHttps&&!safeData)return;out.src=safeData?rawSrc:u.href;out.alt=(node.getAttribute('alt')||'Question figure').slice(0,200);out.loading='lazy';out.decoding='async';out.className='figure';out.referrerPolicy='no-referrer'}catch{return}}
+  node.childNodes.forEach(n=>copy(n,out));
+  if(['P','DIV','SPAN','LI'].includes(node.tagName)&&!out.textContent.trim()&&!out.querySelector('img,math,table'))return;
+  parent.append(out);
+ }
+ parsed.body.firstChild.childNodes.forEach(n=>copy(n,root));return root;
+}
+function addRich(parent,raw){if(raw&&typeof raw==='object'){raw=raw.html??raw.content??raw.text??raw.url??raw.src??raw.path??''}parent.append(safeFragment(raw))}
+function addQuestionImages(parent,q){const candidates=[];if(q.diagram)candidates.push(q.diagram);if(Array.isArray(q.images))candidates.push(...q.images);if(Array.isArray(q.question_images))candidates.push(...q.question_images);if(Array.isArray(q.image))candidates.push(...q.image);else if(q.image)candidates.push(q.image);['image_url','imageUrl','diagram_url','figure_url'].forEach(k=>{if(q[k])candidates.push(q[k])});candidates.forEach((item)=>{const src=typeof item==='string'?item:(item?.url||item?.src||item?.path||item?.uri);if(!src)return;const wrap=document.createElement('div');wrap.className='question-figure-wrap';const img=document.createElement('img');img.className='figure';img.alt=String(item?.alt||'Question diagram');try{img.src=new URL(src,document.baseURI).href;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';wrap.append(img);parent.append(wrap)}catch{}})}
+function render(){
+ const exam=el('exam').value,subject=el('subject').value,year=el('year').value,chapter=el('chapter').value,session=el('session-filter').value,shift=el('shift-filter').value,topic=el('topic-filter').value,paper=el('paper-filter').value,q=el('search').value.toLowerCase();
+ const rows=all.filter(x=>(!exam||x.exam===exam)&&(!subject||x.subject===subject)&&(!year||String(x.year)===year)&&(!chapter||x.chapter===chapter)&&(!session||String(x.session||'').toLowerCase()===session.toLowerCase())&&(!shift||String(x.shift||'')===shift)&&(!topic||x.topic===topic)&&(!paper||String(x.paper||'')===paper)&&(!q||[x.chapter,x.topic,x.question_text].join(' ').toLowerCase().includes(q)));
+ const totalPages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));currentPage=Math.min(currentPage,totalPages-1);const start=currentPage*PAGE_SIZE;const visibleRows=rows.slice(start,start+PAGE_SIZE);
+ el('pager').hidden=rows.length<=PAGE_SIZE;el('page-info').textContent=rows.length?`Showing ${start+1}–${Math.min(start+PAGE_SIZE,rows.length)} of ${rows.length} · Page ${currentPage+1}/${totalPages}`:'';el('prev-page').disabled=currentPage===0;el('next-page').disabled=currentPage>=totalPages-1;
+ el('count').textContent=all.length;el('verified').textContent=all.filter(x=>['verified','answer_checked'].includes(x.verification?.status)).length;
+ if(!rows.length){el('questions').className='empty muted';el('questions').textContent=all.length?'No matching questions.':'No PYQs imported yet.';return}
+ el('questions').className='';el('questions').replaceChildren();
+ visibleRows.forEach((x,i)=>{
+  const card=document.createElement('article');card.className='card question';
+  const h=document.createElement('div');h.className='question-rich';addRich(h,x.question_text);card.append(h);
+  const meta=document.createElement('div');meta.className='tag';meta.textContent=[x.exam,x.year,x.session,x.date,x.shift,x.paper?'Paper '+x.paper:'',x.subject,x.chapter,x.question_type,x.verification?.status].filter(Boolean).join(' · ');card.append(meta);
+  const isSubmitted=!!submitted[x.id],selected=selections[x.id]||(x.question_type==='multiple_correct'?[]:'');
+  const hasAnswer=x.answer!==null&&x.answer!==undefined&&!(Array.isArray(x.answer)&&!x.answer.length);
+  if(x.question_type==='integer'||x.question_type==='numerical'){
+   const inp=document.createElement('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='Enter numerical answer';inp.value=numericInputs[x.id]||'';inp.disabled=isSubmitted;inp.addEventListener('input',()=>numericInputs[x.id]=inp.value);card.append(inp);
+  }else (x.options||[]).forEach(o=>{
+   const b=document.createElement(x.question_type==='multiple_correct'?'label':'button');
+   if(x.question_type==='multiple_correct'){b.className='option';const c=document.createElement('input');c.type='checkbox';c.checked=selected.includes(o.id);c.disabled=isSubmitted;c.addEventListener('change',()=>{const a=new Set(selections[x.id]||[]);c.checked?a.add(o.id):a.delete(o.id);selections[x.id]=[...a];});b.append(c,document.createTextNode(' '+o.id+'. '));addRich(b,o.text)}
+   else{b.type='button';b.className='option'+(selected===o.id?' selected':'');if(isSubmitted&&hasAnswer&&o.id===x.answer)b.classList.add('correct');if(isSubmitted&&selected===o.id&&selected!==x.answer)b.classList.add('incorrect');addRich(b,o.id+'. '+o.text);b.disabled=isSubmitted;b.addEventListener('click',()=>{selections[x.id]=o.id;render()})}
+   card.append(b);
+  });
+  const submit=document.createElement('button');submit.type='button';submit.textContent=isSubmitted?'Submitted':'Submit answer';submit.disabled=isSubmitted||(x.question_type==='integer'||x.question_type==='numerical'?!numericInputs[x.id]:x.question_type==='multiple_correct'?!selected.length:!selected);submit.addEventListener('click',()=>{submitted[x.id]=true;render()});card.append(submit);
+  if(isSubmitted){const result=document.createElement('div');result.className='answer';let outcome='';if(!hasAnswer)outcome='Answer unavailable in imported source. This attempt is not scored. ';else if(x.question_type==='multiple_correct'){const a=[...x.answer].sort().join(','),b=[...selected].sort().join(',');outcome=a===b?'Correct!':'Not quite. Correct options: '+x.answer.join(', ')+'. '}else if(x.question_type==='integer'||x.question_type==='numerical'){outcome='Numerical answer checking is unavailable because this source does not provide a verified answer. '}else outcome=(selected===x.answer?'Correct!':'Not quite. Correct answer: '+x.answer+'. ');result.append(document.createTextNode(outcome));addRich(result,x.explanation||'');card.append(result)}
+  const src=document.createElement('p');src.className='muted';src.textContent=x.source?.title||'Question source';card.append(src);
+  if(x.source?.url){const a=document.createElement('a');a.href=x.source.url;a.target='_blank';a.rel='noopener';a.textContent='Source information';card.append(a)}
+  el('questions').append(card);
+ });
+ if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([el('questions')]).catch(()=>{});
+}
+// Full-paper practice uses tagged question records; PDF links are not part of the test flow.
+['exam','subject','year','session-filter','shift-filter','chapter','topic-filter','paper-filter','search'].forEach(id=>el(id).addEventListener('input',()=>{currentPage=0;render()}));
+el('prev-page').addEventListener('click',()=>{currentPage=Math.max(0,currentPage-1);render()});el('next-page').addEventListener('click',()=>{currentPage++;render()});
+function fillSelect(id,label,values){const node=el(id);if(!node)return;node.replaceChildren(new Option(label,''));values.forEach(v=>node.append(new Option(typeof v==='object'?v.label:v,typeof v==='object'?v.value:v)))}
+function setRows(rows,source){all=rows.map((x,i)=>{const tagged=normalizeExternal(x,i);return {...x,...tagged,exam:tagged.exam,year:tagged.year||x.year||null,session:tagged.session||x.session||null,date:tagged.date||x.date||null,shift:tagged.shift||x.shift||null,paper:tagged.paper||x.paper||null,subject:tagged.subject,chapter:tagged.chapter||x.chapter||'',topic:tagged.topic||x.topic||''}});bankSource=source;currentPage=0;const years=[...new Set(all.map(x=>x.year).filter(Boolean))].sort((a,b)=>b-a);const chapters=[...new Set(all.map(x=>String(x.chapter||'').trim()).filter(Boolean))].sort();const topics=[...new Set(all.map(x=>String(x.topic||'').trim()).filter(Boolean))].sort();const shifts=[...new Set(all.map(x=>x.shift).filter(v=>v!==null&&v!==undefined&&String(v).trim()!==''))].sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));fillSelect('year','All years',years);fillSelect('chapter','All chapters',chapters);fillSelect('topic-filter','All topics',topics);fillSelect('shift-filter','All shifts',shifts);fillSelect('paper-year','Select year',years);fillSelect('paper-date','All available dates',[]);fillSelect('paper-shift','All shifts',shifts);refreshPaperDates();fillSelect('topic-chapter','Select chapter',chapters);fillSelect('topic-name','All topics in chapter',topics);el('bank-status').textContent=source==='private'?'Private bank loaded on this device: '+all.length.toLocaleString()+' questions.':source==='public'?'Public question bank loaded: '+all.length.toLocaleString()+' questions.':'Using built-in sample bank: '+all.length+' question.';updatePaperStatus();render()}
+async function boot(){let saved=null,packaged=null;try{saved=await readBank()}catch(e){el('bank-status').textContent='Local question storage is unavailable; loading the bundled bank.'}try{const response=await fetch('data/jee-main-pyqs.json',{cache:'no-store'});if(response.ok){const raw=await response.json();const rows=Array.isArray(raw)?raw:raw.questions;if(Array.isArray(rows)&&rows.length)packaged=rows}}catch(e){}if(saved?.length||packaged?.length){const useSaved=saved?.length>= (packaged?.length||0);const chosen=useSaved?saved:packaged;setRows(chosen,useSaved?'private':'public');el('bank-status').textContent=(useSaved?'Saved question bank':'Bundled PYQ bank')+' loaded: '+all.length.toLocaleString()+' questions. '+(saved?.length&&packaged?.length?'(Using the larger of saved and bundled banks.)':'');return}fetch('data/questions.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>setRows(d,'built-in')).catch(()=>{el('questions').textContent='Could not load question data.'})}
+el('import-bank').addEventListener('click',async()=>{const file=el('bank-file').files[0];if(!file){el('bank-status').textContent='Choose the extracted jee-pyq-extracted.json file first.';return}try{el('bank-status').textContent='Reading and preparing question bank…';const raw=JSON.parse(await file.text());const src=Array.isArray(raw)?raw:raw.questions;if(!Array.isArray(src))throw Error('JSON does not contain a questions array');const rows=src.map(normalizeExternal).filter(q=>q.question_text.trim());await saveBank(rows);setRows(rows,'private')}catch(e){el('bank-status').textContent='Import failed: '+e.message}});
+el('clear-bank').addEventListener('click',async()=>{await deleteBank();setRows([], 'built-in');fetch('data/questions.json').then(r=>r.json()).then(d=>setRows(d,'built-in'))});
+const themeKey='jee-master-theme';function applyTheme(t){document.body.dataset.theme=t;el('theme-toggle').textContent=t==='dark'?'☀️ Light mode':'🌙 Dark mode';document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#0b1020':'#f4f6fb'}
+let savedTheme='dark';try{savedTheme=localStorage.getItem(themeKey)||'dark'}catch{}applyTheme(savedTheme);el('theme-toggle').addEventListener('click',()=>{const next=document.body.dataset.theme==='dark'?'light':'dark';applyTheme(next);try{localStorage.setItem(themeKey,next)}catch{}});
+
+/* Full-screen timed JEE test engine */
+window.addEventListener('DOMContentLoaded',renderAttemptHistory);
+let testRows=[],testIndex=0,testSeconds=10800,testDurationMinutes=180,testTimer=null,testAnswers={},testReview={},testSubmitted=false,testModeTitle='JEE Practice Test';
+const testSubjects=['Physics','Chemistry','Mathematics'];
+function currentTestRows(){const exam=el('exam').value,subject=el('subject').value,year=el('year').value,chapter=el('chapter').value,session=el('session-filter').value,shift=el('shift-filter').value,topic=el('topic-filter').value,paper=el('paper-filter').value,term=el('search').value.toLowerCase();return all.filter(x=>(!exam||x.exam===exam)&&(!subject||x.subject===subject)&&(!year||String(x.year)===year)&&(!chapter||x.chapter===chapter)&&(!session||String(x.session||'').toLowerCase()===session.toLowerCase())&&(!shift||String(x.shift||'')===shift)&&(!topic||x.topic===topic)&&(!paper||String(x.paper||'')===paper)&&(!term||[x.chapter,x.topic,x.question_text].join(' ').toLowerCase().includes(term)));}
+function startPracticeSession(rows,title,duration){testRows=rows;if(!testRows.length)return false;testModeTitle=title||'JEE Practice Test';testIndex=0;testDurationMinutes=Number(duration||60);testSeconds=testDurationMinutes*60;testAnswers={};testReview={};testSubmitted=false;clearInterval(testTimer);el('exam-workspace').classList.add('active');document.body.style.overflow='hidden';renderExam();testTimer=setInterval(()=>{if(testSeconds>0){testSeconds--;updateClock()}else submitTest(true)},1000);updateClock();return true;}
+function shuffleRows(rows){const out=[...rows];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
+function startTest(){
+ const subjects=['Physics','Chemistry','Mathematics'];
+ const mainRows=all.filter(q=>/^(JEE_MAIN|JEE MAIN|MAIN)$/i.test(String(q.exam||'').trim())&&subjects.includes(subjectName(q.subject))&&q.question_text&&String(q.question_text).trim());
+ const chosen=[];const counts=[];
+ subjects.forEach(subject=>{
+  const pool=mainRows.filter(q=>q.subject===subject),sample=shuffleRows(pool).slice(0,25);
+  counts.push(subject+': '+pool.length);
+  chosen.push(...sample);
+ });
+ if(chosen.length!==75){
+  el('test-ready').textContent='A 75-question JEE Main mock needs at least 25 loaded PYQs in each subject. Available — '+counts.join(' · ')+'. Import more JEE Main PYQs to start.';
+  return;
+ }
+ const examPaper=shuffleRows(chosen.slice(0,25)).concat(shuffleRows(chosen.slice(25,50)),shuffleRows(chosen.slice(50,75)));
+ startPracticeSession(examPaper,'JEE Main Mock Test · Random 75 PYQs',180);
+ el('test-ready').textContent='Fresh random paper generated: 25 Physics + 25 Chemistry + 25 Mathematics PYQs · 180 minutes. Start again for a different set.';
+}
+function updateClock(){const m=Math.floor(testSeconds/60),s=testSeconds%60;el('exam-clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');el('exam-clock').style.color=testSeconds<300?'#b42318':'#182b49';}
+function testStatus(i){const a=testAnswers[testRows[i].id],has=a!==undefined&&a!==''&&!(Array.isArray(a)&&!a.length),rev=!!testReview[i];return has&&rev?'both':has?'answered':rev?'review':'blank';}
+function renderExam(){const q=testRows[testIndex];if(!q)return;el('exam-top-title').textContent=testModeTitle|| (q.exam==='JEE_ADVANCED'?'JEE Advanced Practice Test':'JEE Main Practice Test');el('exam-progress').textContent='Question '+(testIndex+1)+' of '+testRows.length;el('exam-q-number').textContent='Question No. '+(testIndex+1);el('exam-section-label').textContent=q.subject||'Other';el('exam-q-type').textContent=({single_correct:'Single Correct',multiple_correct:'Multiple Correct',integer:'Numerical Answer',numerical:'Numerical Answer'})[q.question_type]||'Question';el('exam-question').replaceChildren();addRich(el('exam-question'),q.question_text||'');addQuestionImages(el('exam-question'),q);const meta=document.createElement('div');meta.style.cssText='font-size:12px;color:#68758a;margin:0 0 15px';meta.textContent=[q.year,q.chapter,q.topic].filter(Boolean).join(' · ');el('exam-question').prepend(meta);if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([el('exam-question')]).catch(()=>{});const area=el('exam-answer-area');area.replaceChildren();const selected=testAnswers[q.id];if(q.question_type==='integer'||q.question_type==='numerical'){const inp=document.createElement('input');inp.className='exam-numeric';inp.placeholder='Enter numerical answer';inp.inputMode='decimal';inp.value=selected??'';inp.addEventListener('input',()=>testAnswers[q.id]=inp.value);area.append(inp)}else (q.options||[]).forEach(o=>{const lab=document.createElement('label');lab.className='exam-option'+((Array.isArray(selected)?selected.includes(o.id):selected===o.id)?' chosen':'');const input=document.createElement('input');input.type=q.question_type==='multiple_correct'?'checkbox':'radio';input.name='exam-answer';input.checked=Array.isArray(selected)?selected.includes(o.id):selected===o.id;input.addEventListener('change',()=>{if(q.question_type==='multiple_correct'){const set=new Set(testAnswers[q.id]||[]);input.checked?set.add(o.id):set.delete(o.id);testAnswers[q.id]=[...set]}else testAnswers[q.id]=o.id;renderExam()});lab.append(input);const textNode=document.createElement('span');textNode.textContent=o.id+'. ';lab.append(textNode);addRich(lab,o.text);area.append(lab)});el('exam-subject-tabs').replaceChildren();testSubjects.forEach(s=>{const b=document.createElement('button');b.textContent=s;b.className=q.subject===s?'active':'';b.addEventListener('click',()=>{const idx=testRows.findIndex((x,i)=>x.subject===s&&i>testIndex);const first=testRows.findIndex(x=>x.subject===s);testIndex=idx>=0?idx:first>=0?first:testIndex;renderExam()});el('exam-subject-tabs').append(b)});el('exam-palette').replaceChildren();testRows.forEach((x,i)=>{const b=document.createElement('button');b.textContent=i+1;b.className=testStatus(i)+(i===testIndex?' current':'');b.addEventListener('click',()=>{testIndex=i;renderExam()});el('exam-palette').append(b)});el('exam-review').textContent=testReview[testIndex]?'Unmark Review & Next':'Mark for Review & Next';el('exam-prev').disabled=testIndex===0;if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([el('exam-question'),area]).catch(()=>{});}
+function nextExam(){if(testIndex<testRows.length-1)testIndex++;renderExam()}
+function saveNext(){delete testReview[testIndex];nextExam()}
+const attemptStoreKey='jee-pre-mock-attempts-v1';
+function readAttempts(){try{return JSON.parse(localStorage.getItem(attemptStoreKey)||'[]')}catch{return []}}
+function writeAttempt(attempt){const rows=readAttempts();rows.unshift(attempt);for(const limit of [10,5,1]){try{localStorage.setItem(attemptStoreKey,JSON.stringify(rows.slice(0,limit)));return true}catch(e){}}console.warn('Mock result could not be saved: device storage is full');return false}
+function answerHasValue(a){return a!==undefined&&a!==null&&a!==''&&!(Array.isArray(a)&&!a.length)}
+function answerIsCorrect(q,a){if(!answerHasValue(a)||q.answer===null||q.answer===undefined)return false;return Array.isArray(q.answer)?Array.isArray(a)&&[...a].sort().join('|')===[...q.answer].sort().join('|'):String(a).trim()===String(q.answer).trim()}
+function subjectBreakdown(rows,answers){return testSubjects.map(subject=>{const group=rows.filter(q=>q.subject===subject);let correct=0,wrong=0,unattempted=0,unscored=0;group.forEach(q=>{const a=answers[q.id];if(!answerHasValue(a)){unattempted++;return}if(q.answer===null||q.answer===undefined){unscored++;return}answerIsCorrect(q,a)?correct++:wrong++});return {subject,total:group.length,correct,wrong,unattempted,unscored,score:correct*4-wrong}})}
+function showAttemptAnalysis(attempt,index=0){
+ const panel=document.getElementById('mock-analysis');if(!panel)return;panel.replaceChildren();panel.hidden=false;
+ const heading=document.createElement('h2');heading.textContent=attempt.title+' · Analysis';panel.append(heading);
+ const meta=document.createElement('p');meta.className='muted';meta.textContent=new Date(attempt.date).toLocaleString()+' · '+attempt.questions.length+' questions · '+attempt.duration+' min';panel.append(meta);
+ const stats=document.createElement('div');stats.className='mock-analysis-stats';
+ [[attempt.score,'Score'],[attempt.correct,'Correct'],[attempt.wrong,'Incorrect'],[attempt.unattempted,'Unattempted'],[attempt.accuracy+'%','Accuracy']].forEach(([v,l])=>{const c=document.createElement('div');c.className='card';const b=document.createElement('b');b.textContent=v;c.append(b,document.createElement('br'),document.createTextNode(l));stats.append(c)});panel.append(stats);
+ const sub=document.createElement('h3');sub.textContent='Subject-wise performance';panel.append(sub);
+ const table=document.createElement('div');table.className='mock-subject-grid';attempt.subjects.forEach(x=>{const c=document.createElement('div');c.className='card';const h=document.createElement('b');h.textContent=x.subject;c.append(h);const p=document.createElement('p');p.textContent='Score '+x.score+' · Correct '+x.correct+' · Wrong '+x.wrong+' · Unattempted '+x.unattempted;c.append(p);const pct=x.total?Math.round(x.correct/x.total*100):0;const small=document.createElement('small');small.textContent='Correctness: '+pct+'%';c.append(small);table.append(c)});panel.append(table);
+ const reviewHead=document.createElement('h3');reviewHead.textContent='Question review';panel.append(reviewHead);
+ const nav=document.createElement('div');nav.className='mock-analysis-nav card';
+ const prev=document.createElement('button');prev.type='button';prev.textContent='← Previous';prev.disabled=index<=0;
+ const count=document.createElement('b');count.textContent='Question '+(index+1)+' of '+attempt.questions.length;
+ const next=document.createElement('button');next.type='button';next.textContent='Next →';next.disabled=index>=attempt.questions.length-1;
+ const picker=document.createElement('select');picker.setAttribute('aria-label','Choose question');attempt.questions.forEach((q,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent='Q'+(i+1)+' · '+(q.result||'Unscored');picker.append(o)});picker.value=String(index);
+ nav.append(prev,count,next,picker);panel.append(nav);
+ const q=attempt.questions[index];if(q){const card=document.createElement('article');card.className='card mock-review-question';const top=document.createElement('b');top.textContent='Q'+(index+1)+' · '+(q.subject||'Other')+' · '+(q.result||'Unscored');card.append(top);const body=document.createElement('div');body.className='question-rich';addRich(body,q.question_text||'');card.append(body);(q.options||[]).forEach(o=>{const opt=document.createElement('div');opt.className='mock-review-option';opt.textContent=o.id+'. ';addRich(opt,o.text);card.append(opt)});const your=document.createElement('p');your.textContent='Your answer: '+(Array.isArray(q.userAnswer)?q.userAnswer.join(', '):(q.userAnswer??'Not attempted'));card.append(your);const correct=document.createElement('p');correct.textContent='Correct answer: '+(Array.isArray(q.answer)?q.answer.join(', '):(q.answer??'Not available'));card.append(correct);if(q.explanation){const exp=document.createElement('div');exp.className='muted';addRich(exp,q.explanation);card.append(exp)}if(q.source?.title){const src=document.createElement('small');src.textContent='Source: '+q.source.title;card.append(src)}panel.append(card)}
+ const move=n=>showAttemptAnalysis(attempt,Math.max(0,Math.min(attempt.questions.length-1,n)));
+ prev.addEventListener('click',()=>move(index-1));next.addEventListener('click',()=>move(index+1));picker.addEventListener('change',()=>move(Number(picker.value)));
+ panel.scrollIntoView({behavior:'smooth'});if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([panel]).catch(()=>{});
+}
+function renderAttemptHistory(){let panel=document.getElementById('mock-history');if(!panel){panel=document.createElement('section');panel.id='mock-history';panel.className='card';panel.innerHTML='<h2>Mock test history</h2><p class="muted">Your completed mock tests are stored on this device.</p><div id="mock-history-list"></div><div id="mock-analysis" hidden></div>';document.querySelector('main').append(panel)}
+ const list=panel.querySelector('#mock-history-list');list.replaceChildren();const attempts=readAttempts();if(!attempts.length){const p=document.createElement('p');p.className='muted';p.textContent='No completed tests yet. Your results will appear here after submission.';list.append(p);return}
+ attempts.forEach(a=>{const row=document.createElement('div');row.className='mock-history-row';const info=document.createElement('div');const b=document.createElement('b');b.textContent=a.title;const p=document.createElement('p');p.className='muted';p.textContent=new Date(a.date).toLocaleString()+' · Score '+a.score+' · Accuracy '+a.accuracy+'%';info.append(b,p);const view=document.createElement('button');view.type='button';view.textContent='View analysis';view.addEventListener('click',()=>showAttemptAnalysis(a));row.append(info,view);list.append(row)});
+}
+function submitTest(auto=false){if(testSubmitted)return;if(!auto&&!confirm('Submit your test now? You cannot change answers after submission.'))return;testSubmitted=true;clearInterval(testTimer);let correct=0,wrong=0,unattempted=0,unscored=0;testRows.forEach(q=>{const a=testAnswers[q.id];if(!answerHasValue(a)){unattempted++;return}if(q.answer===null||q.answer===undefined){unscored++;return}answerIsCorrect(q,a)?correct++:wrong++});const score=correct*4-wrong,subjects=subjectBreakdown(testRows,testAnswers),attempt={id:Date.now(),date:new Date().toISOString(),title:testModeTitle,duration:testDurationMinutes,score,correct,wrong,unattempted,unscored,accuracy:(correct+wrong)?Math.round(correct/(correct+wrong)*100):0,subjects,questions:testRows.map(q=>({...q,userAnswer:testAnswers[q.id]??null,result:!answerHasValue(testAnswers[q.id])?'Unattempted':q.answer===null||q.answer===undefined?'Unscored':answerIsCorrect(q,testAnswers[q.id])?'Correct':'Incorrect'}))};writeAttempt(attempt);el('exam-workspace').classList.remove('active');document.body.style.overflow='';const result=document.createElement('section');result.id='exam-result';result.style.display='block';result.className='card';result.innerHTML='<h2>Test submitted</h2><p>Your attempt and answers have been saved on this device.</p><div class="mock-analysis-stats"><div class="card"><b>'+score+'</b><br>Score / '+(testRows.length*4)+'</div><div class="card"><b>'+correct+'</b><br>Correct</div><div class="card"><b>'+wrong+'</b><br>Incorrect</div><div class="card"><b>'+unattempted+'</b><br>Unattempted</div><div class="card"><b>'+attempt.accuracy+'%</b><br>Accuracy</div></div><p>Questions with missing source answers: '+unscored+'. These were excluded from scoring.</p><button id="open-saved-analysis">View detailed analysis</button> <button id="close-test-result">Back to practice</button>';const old=el('exam-result');if(old)old.remove();document.querySelector('main').prepend(result);el('open-saved-analysis').onclick=()=>{result.remove();renderAttemptHistory();showAttemptAnalysis(attempt)};el('close-test-result').onclick=()=>{result.remove();renderAttemptHistory()};renderAttemptHistory();showAttemptAnalysis(attempt);}
+function refreshPaperDates(){const ex=el('paper-exam').value,yr=el('paper-year').value,se=el('paper-session').value;const dates=[...new Set(all.filter(x=>x.exam===ex&&(!yr||String(x.year)===yr)&&(!se||String(x.session||'').toLowerCase()===se.toLowerCase())&&/^\\d{4}-\\d{2}-\\d{2}$/.test(String(x.date||''))).map(x=>String(x.date)))].sort();const node=el('paper-date'),previous=node.value;fillSelect('paper-date','All available dates',dates.map(d=>({value:d,label:new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})})));[...node.options].forEach(o=>{if(o.value&&o.value===previous)node.value=previous})}
+function updatePaperStatus(){const ex=el('paper-exam').value,yr=el('paper-year').value,se=el('paper-session').value,dt=el('paper-date').value,sh=el('paper-shift').value,pn=el('paper-number').value;const n=all.filter(x=>x.exam===ex&&(!yr||String(x.year)===yr)&&(!se||String(x.session||'').toLowerCase()===se.toLowerCase())&&(!dt||String(x.date||'')===dt)&&(!sh||String(x.shift||'')===sh)&&(!pn||String(x.paper||'')===pn)).length;el('paper-bank-status').textContent=n?n+' questions match the selected paper filters.':'No questions match. Dates shown are only those detected in the loaded tags.';el('start-paper-bank').disabled=!n}
+function startSelectedPaper(){const ex=el('paper-exam').value,yr=el('paper-year').value,se=el('paper-session').value,dt=el('paper-date').value,sh=el('paper-shift').value,pn=el('paper-number').value;if(!yr){el('paper-bank-status').textContent='Select a year first.';return}testRows=all.filter(x=>x.exam===ex&&String(x.year)===yr&&(!se||String(x.session||'').toLowerCase()===se.toLowerCase())&&(!dt||String(x.date||'')===dt)&&(!sh||String(x.shift||'')===sh)&&(!pn||String(x.paper||'')===pn));if(!testRows.length){updatePaperStatus();return}testModeTitle=(ex==='JEE_ADVANCED'?'JEE Advanced':'JEE Main')+' · '+yr+(se?' · '+se:'')+(sh?' · '+sh:'')+(pn?' · Paper '+pn:'')+' PYQ Test';testIndex=0;testSeconds=Number(el('test-duration').value)*60;testAnswers={};testReview={};testSubmitted=false;el('exam-workspace').classList.add('active');document.body.style.overflow='hidden';renderExam();clearInterval(testTimer);testTimer=setInterval(()=>{if(testSeconds>0){testSeconds--;updateClock()}else submitTest(true)},1000);updateClock()}
+['paper-exam','paper-year','paper-session'].forEach(id=>el(id).addEventListener('change',()=>{refreshPaperDates();updatePaperStatus()}));['paper-date','paper-shift','paper-number'].forEach(id=>el(id).addEventListener('change',updatePaperStatus));el('start-paper-bank').addEventListener('click',startSelectedPaper);
+el('topic-subject').addEventListener('change',()=>{const subj=el('topic-subject').value;fillSelect('topic-chapter','Select chapter',[...new Set(all.filter(x=>!subj||x.subject===subj).map(x=>x.chapter).filter(Boolean))].sort());fillSelect('topic-name','All topics in chapter',[...new Set(all.filter(x=>!subj||x.subject===subj).map(x=>x.topic).filter(Boolean))].sort())});
+el('topic-chapter').addEventListener('change',()=>{const subj=el('topic-subject').value,chap=el('topic-chapter').value;fillSelect('topic-name','All topics in chapter',[...new Set(all.filter(x=>(!subj||x.subject===subj)&&(!chap||x.chapter===chap)).map(x=>x.topic).filter(Boolean))].sort())});
+el('start-topic-practice').addEventListener('click',()=>{const subj=el('topic-subject').value,chap=el('topic-chapter').value,top=el('topic-name').value;if(!subj||!chap){el('topic-status').textContent='Select a subject and chapter first.';return}const rows=all.filter(x=>x.subject===subj&&x.chapter===chap&&(!top||x.topic===top));if(!rows.length){el('topic-status').textContent='No questions found for this chapter/topic. Check the imported chapter tags.';return}const label=subj+' · '+chap+(top?' · '+top:'');el('topic-status').textContent=rows.length+' questions loaded. Opening the CBT practice screen…';startPracticeSession(rows,'Chapter Practice · '+label,Math.max(15,Math.min(60,Math.ceil(rows.length*2))));});
+el('start-test').addEventListener('click',startTest);el('exam-prev').addEventListener('click',()=>{testIndex=Math.max(0,testIndex-1);renderExam()});el('exam-save').addEventListener('click',saveNext);el('exam-review').addEventListener('click',()=>{testReview[testIndex]=!testReview[testIndex];nextExam()});el('exam-clear').addEventListener('click',()=>{delete testAnswers[testRows[testIndex].id];renderExam()});el('exam-submit').addEventListener('click',()=>submitTest(false));
+
+
+/* Secure private-bank connection: token stays on the backend */
+el('connect-private').addEventListener('click',async()=>{const base=el('backend-url').value.trim().replace(/\/$/,'');const pass=el('backend-password').value;if(!/^https:\/\//i.test(base)||!pass){el('connection-status').textContent='Enter your Worker HTTPS URL and app passphrase.';return}try{el('connection-status').textContent='Connecting securely and downloading the private question bank…';const response=await fetch(base+'/api/questions',{headers:{'X-App-Password':pass}});if(!response.ok)throw new Error(response.status===401?'Access denied. Check your app passphrase.':'Backend error '+response.status+'. Check Worker deployment and GitHub token.');const raw=await response.json();const src=Array.isArray(raw)?raw:raw.questions;if(!Array.isArray(src))throw new Error('Backend returned JSON without a questions array.');const rows=src.map(normalizeExternal).filter(q=>q.question_text.trim());await saveBank(rows);setRows(rows,'private');sessionStorage.setItem('jee-pre-backend-url',base);sessionStorage.setItem('jee-pre-app-password',pass);el('connection-status').textContent='Connected. '+rows.length.toLocaleString()+' private JEE Main questions loaded from your private repository.';el('backend-password').value=''}catch(e){el('connection-status').textContent='Connection failed: '+e.message}});
+try{const savedUrl=sessionStorage.getItem('jee-pre-backend-url');if(savedUrl)el('backend-url').value=savedUrl}catch{}
+
+
+// Focus the home screen on practice choices; reveal the question list on demand.
+const questionBankSection=el('question-bank');
+function openQuestionBank(){questionBankSection.classList.add('is-open');questionBankSection.scrollIntoView({behavior:'smooth',block:'start'});}
+el('nav-question-bank').addEventListener('click',openQuestionBank);
+
+
+/* PWA install action shown in the top bar */
+let pendingInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();pendingInstallPrompt=event;el('install-app').textContent='↓ Install app'});
+el('install-app').addEventListener('click',async()=>{
+ if(pendingInstallPrompt){pendingInstallPrompt.prompt();await pendingInstallPrompt.userChoice;pendingInstallPrompt=null;return}
+ if(window.matchMedia('(display-mode: standalone)').matches){el('install-app').textContent='App installed';return}
+ alert('To install JEE PRE: open your browser menu (⋮), then choose “Install app” or “Add to Home screen”.');
+});
+window.addEventListener('appinstalled',()=>{el('install-app').textContent='App installed'});
+
+/* Native Android app updater */
+(async()=>{
+ const b=document.getElementById('update-app');
+ const native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+ if(!native||!b)return;
+ document.body.classList.add('native-app');
+ b.hidden=false;b.textContent='Checking updates…';
+ let apkUrl='';
+ try{
+  const pair=await Promise.all([fetch('./app-version.json',{cache:'no-store'}),fetch('https://api.github.com/repos/echo-kernel/Jee-master-web/releases/tags/android-latest',{cache:'no-store'})]);
+  if(!pair[0].ok||!pair[1].ok)throw Error('Update check unavailable');
+  const local=await pair[0].json(),release=await pair[1].json();
+  const m=String(release.body||'').match(/Build:\s*(\d+)/i);
+  const latest=m?Number(m[1]):0, current=Number(local.build||0);
+  const asset=(release.assets||[]).find(x=>x.name==='app-debug.apk');
+  if(!asset)throw Error('APK not found');apkUrl=asset.browser_download_url;
+  if(latest>current){b.textContent='Update available · v'+latest;b.disabled=false;}
+  else{b.textContent='App is up to date';b.disabled=true;}
+ }catch(e){b.textContent='Update check failed';b.title=e.message;}
+ b.addEventListener('click',async()=>{
+  if(!apkUrl){b.textContent='Retry by reopening app';return;}
+  try{const p=window.Capacitor?.Plugins?.Browser;if(p?.open)await p.open({url:apkUrl});else window.open(apkUrl,'_system');}
+  catch(e){window.open(apkUrl,'_system');}
+ });
+})();
+boot();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>], ['\\\\(', '\\\\)']],
+    displayMath: [['$', '$'], ['\\\\[', '\\\\]']],
+    processEscapes: true,
+    packages: {'[+]': ['ams']}
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  },
+  chtml: { scale: 1, matchFontHeight: false }
+};
+</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" defer></script>
 <script>
 const mainNode=document.querySelector('main');
