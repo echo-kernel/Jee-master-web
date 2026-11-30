@@ -1,0 +1,47 @@
+[
+  {
+    "id": "jee-main-2025-04-08-s2-math-q1",
+    "exam": "JEE_MAIN",
+    "year": 2025,
+    "session": "April",
+    "date": "2025-04-08",
+    "shift": "Shift 2",
+    "paper": null,
+    "subject": "Mathematics",
+    "chapter": "Relations and Functions",
+    "topic": "Properties of relations",
+    "question_type": "single_correct",
+    "question_text": "Let A = {0, 1, 2, 3, 4, 5}. Let R be a relation on A defined by (x, y) ∈ R if and only if max{x, y} ∈ {3, 4}. Then among the statements: (S₁) The number of elements in R is 18; (S₂) The relation R is symmetric but neither reflexive nor transitive. Choose the correct option.",
+    "options": [
+      {
+        "id": "A",
+        "text": "Both S₁ and S₂ are true"
+      },
+      {
+        "id": "B",
+        "text": "Both S₁ and S₂ are false"
+      },
+      {
+        "id": "C",
+        "text": "Only S₁ is true"
+      },
+      {
+        "id": "D",
+        "text": "Only S₂ is true"
+      }
+    ],
+    "answer": "D",
+    "explanation": "For max{x,y}=3 there are 4²−3²=7 ordered pairs; for max{x,y}=4 there are 5²−4²=9. Thus |R|=16, not 18, so S₁ is false. R is symmetric because max{x,y}=max{y,x}. It is not reflexive (for example, (0,0)∉R) and not transitive ( (0,3),(3,0)∈R but (0,0)∉R ). Hence S₂ is true: option D.",
+    "source": {
+      "title": "NTA JEE Main 8 April 2025 Shift 2, Mathematics, Question 1",
+      "url": "https://nta.ac.in/Download/ExamPaper/Paper_20250715181556.pdf",
+      "page": 1,
+      "answer_key_url": "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/04/2025041892.pdf"
+    },
+    "verification": {
+      "status": "answer_checked",
+      "checked_by": "Independent mathematical solution against the original NTA paper image",
+      "notes": "Question and option wording checked against original PDF pages 1–2. Answer derived mathematically; not labelled official-key verified."
+    }
+  }
+]
