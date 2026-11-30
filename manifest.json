@@ -1,10 +1,10 @@
 {
-  "name": "JEE Master",
-  "short_name": "JEE Master",
+  "name": "JEE PRE",
+  "short_name": "JEE PRE",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b1020",
   "theme_color": "#0b1020",
-  "description": "JEE Main and Advanced preparation workspace",
+  "description": "JEE Main and Advanced preparation, mock tests and performance analysis",
   "icons": []
 }
