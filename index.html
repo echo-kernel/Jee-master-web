@@ -55,9 +55,29 @@ body{font-family:Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.01em}
 #topic-practice,#test-launcher{scroll-margin-top:95px}
 @media(max-width:700px){.home-tiles{grid-template-columns:1fr}.home-tile{min-height:125px;padding:16px}.hero{min-height:0!important}}
 </style>
+
+<style id="readability-and-install-fix">
+/* Compact, readable question typography */
+body{letter-spacing:normal;word-spacing:normal;line-height:1.45}
+p{line-height:1.45;margin-top:7px;margin-bottom:7px}
+main{gap:14px}
+.card{line-height:1.45}
+.card p,.muted{line-height:1.45}
+.question-rich,.question-rich *{letter-spacing:normal!important;word-spacing:normal!important;line-height:1.45!important;white-space:normal}
+.question-rich{font-size:15px;line-height:1.45}
+.question{padding:17px}
+.exam-qbody{line-height:1.4}
+.exam-qtext,.exam-qtext *{font-size:16px;line-height:1.45!important;letter-spacing:normal!important;word-spacing:normal!important;white-space:normal}
+.exam-option,.exam-option *{line-height:1.4!important;letter-spacing:normal!important;word-spacing:normal!important}
+.exam-option{padding:10px 12px;margin:8px 0}
+.exam-qbody{padding:18px 22px}
+#install-app{white-space:nowrap;background:#6579ed;color:#fff;border:1px solid #6579ed;padding:9px 13px;border-radius:10px;font-size:12px;font-weight:750}
+@media(max-width:760px){#install-app{margin-left:auto}.app-header{gap:8px}}
+</style>
+
 </head>
 <body>
-<header class="app-header"><div class="brand"><div class="brand-mark">JP</div><div><h1>JEE PRE</h1><p>YOUR PERSONAL JEE WORKSPACE</p></div></div><nav class="top-nav"><a href="#dashboard">Dashboard</a><a href="#full-paper-solver">Full papers</a><a href="#topic-practice">Topic practice</a><a href="#question-bank" id="nav-question-bank">Practice questions</a></nav><button id="theme-toggle" type="button" aria-label="Switch color theme">☀️ Light mode</button></header>
+<header class="app-header"><div class="brand"><div class="brand-mark">JP</div><div><h1>JEE PRE</h1><p>YOUR PERSONAL JEE WORKSPACE</p></div></div><nav class="top-nav"><a href="#dashboard">Dashboard</a><a href="#full-paper-solver">Full papers</a><a href="#topic-practice">Topic practice</a><a href="#question-bank" id="nav-question-bank">Practice questions</a></nav><button id="install-app" type="button">↓ Install app</button><button id="theme-toggle" type="button" aria-label="Switch color theme">☀️ Light mode</button></header>
 <main id="dashboard"><section class="hero card"><div class="eyebrow">JEE PREPARATION • MAIN + ADVANCED</div><h2>Your JEE journey.<br>One focused workspace.</h2><p>Practice chapter-wise, attempt full-length papers, and track your preparation with a clean coaching-app experience.</p><div class="hero-actions"><a href="#topic-practice">Start practice</a><a href="#full-paper-solver">Attempt a mock test</a></div><div class="hero-mark">JP</div></section><section class="home-tiles"><a class="home-tile" href="#topic-practice"><span class="tile-icon">✎</span><b>Chapter-wise practice</b><small>Physics · Chemistry · Mathematics</small><span class="tile-link">Explore chapters →</span></a><a class="home-tile" href="#full-paper-solver"><span class="tile-icon">▤</span><b>Previous year papers</b><small>JEE Main and JEE Advanced</small><span class="tile-link">View papers →</span></a><a class="home-tile" href="#test-launcher"><span class="tile-icon">◷</span><b>Mock tests</b><small>Timed exam-style practice</small><span class="tile-link">Start a test →</span></a></section>
 <section class="card" id="full-paper-solver">
 <h2>Full PYQ test</h2>
@@ -263,6 +283,17 @@ try{const savedUrl=sessionStorage.getItem('jee-pre-backend-url');if(savedUrl)el(
 const questionBankSection=el('question-bank');
 function openQuestionBank(){questionBankSection.classList.add('is-open');questionBankSection.scrollIntoView({behavior:'smooth',block:'start'});}
 el('nav-question-bank').addEventListener('click',openQuestionBank);
+
+
+/* PWA install action shown in the top bar */
+let pendingInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();pendingInstallPrompt=event;el('install-app').textContent='↓ Install app'});
+el('install-app').addEventListener('click',async()=>{
+ if(pendingInstallPrompt){pendingInstallPrompt.prompt();await pendingInstallPrompt.userChoice;pendingInstallPrompt=null;return}
+ if(window.matchMedia('(display-mode: standalone)').matches){el('install-app').textContent='App installed';return}
+ alert('To install JEE PRE: open your browser menu (⋮), then choose “Install app” or “Add to Home screen”.');
+});
+window.addEventListener('appinstalled',()=>{el('install-app').textContent='App installed'});
 
 boot();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
