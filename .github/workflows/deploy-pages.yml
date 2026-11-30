@@ -52,10 +52,10 @@ jobs:
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
         with:
-          name: jee-pre-pages-${{ github.run_id }}
+          name: jee-pre-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: .
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v5
         with:
-          artifact_name: jee-pre-pages-${{ github.run_id }}
+          artifact_name: jee-pre-pages-${{ github.run_id }}-${{ github.run_attempt }}
