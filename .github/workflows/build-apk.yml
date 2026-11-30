@@ -49,6 +49,20 @@ jobs:
           mkdir -p www
           rsync -av --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='android' --exclude='www' ./ www/
           test -s private-bank/data/jee-main-pyqs.json || (echo "Private PYQ bank missing or empty" && exit 1)
+          node <<'NODE'
+          const fs = require('fs');
+          const p = 'private-bank/data/jee-main-pyqs.json';
+          const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+          const rows = Array.isArray(raw) ? raw : raw.questions;
+          if (!Array.isArray(rows)) throw new Error('PYQ JSON has no questions array');
+          const valid = rows.filter(q => q && typeof (q.question_text ?? q.question_html ?? q.question ?? q.content) === 'string' && String(q.question_text ?? q.question_html ?? q.question ?? q.content).trim());
+          console.log('PYQ JSON parsed successfully');
+          console.log('Total records:', rows.length);
+          console.log('Records with usable question text:', valid.length);
+          console.log('Subject counts:', JSON.stringify(valid.reduce((a,q) => (a[q.subject || q.subject_name || 'Unknown']=(a[q.subject || q.subject_name || 'Unknown']||0)+1,a), {})));
+          console.log('First record keys:', Object.keys(rows[0] || {}).join(', '));
+          if (!valid.length) throw new Error('No usable question text found in PYQ bank');
+          NODE
           mkdir -p www/data
           cp private-bank/data/jee-main-pyqs.json www/data/jee-main-pyqs.json
           if [ -d private-bank/assets/diagrams ]; then mkdir -p www/assets/diagrams; cp -R private-bank/assets/diagrams/. www/assets/diagrams/; fi
