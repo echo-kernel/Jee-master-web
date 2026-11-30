@@ -15,6 +15,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Checkout private question bank
+        uses: actions/checkout@v4
+        with:
+          repository: echo-kernel/Jee-master
+          token: ${{ secrets.PRIVATE_BANK_TOKEN }}
+          path: private-bank
+          persist-credentials: false
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -41,6 +48,11 @@ jobs:
           EOF
           mkdir -p www
           rsync -av --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='android' --exclude='www' ./ www/
+          test -s private-bank/data/jee-main-pyqs.json || (echo "Private PYQ bank missing or empty" && exit 1)
+          mkdir -p www/data
+          cp private-bank/data/jee-main-pyqs.json www/data/jee-main-pyqs.json
+          if [ -d private-bank/assets/diagrams ]; then mkdir -p www/assets/diagrams; cp -R private-bank/assets/diagrams/. www/assets/diagrams/; fi
+          echo "Bundled question bank size: $(wc -c < www/data/jee-main-pyqs.json) bytes"
           npx cap add android
           npx cap sync android
       - name: Build debug APK
