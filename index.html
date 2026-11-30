@@ -247,13 +247,15 @@ body{padding-bottom:0;background:var(--bg)}
 <p class="muted" id="test-ready">Uses JEE Main PYQs from all available years, not your current chapter filters.</p>
 </section>
 <section class="card" id="chapter-test">
-<h2>Chapter-wise test</h2>
-<p class="muted">Choose a subject, chapter and number of questions. JEE PRE will randomly select questions from that chapter and open the CBT test.</p>
+<h2>Chapter-wise Practice &amp; Test</h2>
+<p class="muted">Choose a subject, chapter and topic. Practise selected questions or generate a timed CBT test from that chapter.</p>
 <div class="filters">
 <select id="chapter-test-exam"><option value="">All exams</option><option value="JEE_MAIN">JEE Main</option><option value="JEE_ADVANCED">JEE Advanced</option></select>
 <select id="chapter-test-subject"><option value="">Select subject</option><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select>
 <select id="chapter-test-chapter"><option value="">Select chapter</option></select>
-<select id="chapter-test-count"><option value="10">10 questions</option><option value="15">15 questions</option><option value="20" selected>20 questions</option><option value="30">30 questions</option><option value="0">All available</option></select>
+<select id="chapter-test-topic"><option value="">All topics in chapter</option></select>
+<select id="chapter-test-mode"><option value="practice">Practice · Untimed</option><option value="test" selected>Timed CBT Test</option></select>
+<select id="chapter-test-count"><option value="10">10 questions</option><option value="15">15 questions</option><option value="20" selected>20 questions</option><option value="30">30 questions</option><option value="50">50 questions</option><option value="0">All available</option></select>
 <select id="chapter-test-duration"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option></select>
 <button id="start-chapter-test" type="button" disabled>Start chapter test</button>
 </div>
@@ -314,7 +316,7 @@ function initializeMultiPageLayout(){
  const add=(page,node)=>{if(node)pages[page].append(node)};
  add('home',heroNode);add('home',tilesNode);add('home',statsNode);
  add('papers',paperNode);
- add('practice',practiceNode);add('practice',topicNode);add('practice',document.getElementById('chapter-test'));add('practice',bankNode);add('practice',privateConnectionNode);add('practice',sourceNode);add('practice',diagramNode);
+ add('practice',practiceNode);topicNode?.remove();add('practice',document.getElementById('chapter-test'));add('practice',bankNode);add('practice',privateConnectionNode);add('practice',sourceNode);add('practice',diagramNode);
  add('mocks',testLauncherNode);
  Object.values(pages).forEach(node=>mainNode.append(node));
  const show=(name,updateHash=false)=>{if(!pages[name])name='home';Object.entries(pages).forEach(([key,node])=>node.hidden=key!==name);document.querySelectorAll('[data-page-link]').forEach(a=>{const active=a.dataset.pageLink===name;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(updateHash&&location.hash!=='#page-'+name)history.replaceState(null,'','#page-'+name);window.scrollTo(0,0)};
@@ -464,7 +466,7 @@ window.addEventListener('DOMContentLoaded',renderAttemptHistory);
 let testRows=[],testIndex=0,testSeconds=10800,testDurationMinutes=180,testTimer=null,testAnswers={},testReview={},testSubmitted=false,testModeTitle='JEE Practice Test';
 const testSubjects=['Physics','Chemistry','Mathematics'];
 function currentTestRows(){const exam=el('exam').value,subject=el('subject').value,year=el('year').value,chapter=el('chapter').value,session=el('session-filter').value,shift=el('shift-filter').value,topic=el('topic-filter').value,paper=el('paper-filter').value,term=el('search').value.toLowerCase();return all.filter(x=>(!exam||x.exam===exam)&&(!subject||x.subject===subject)&&(!year||String(x.year)===year)&&(!chapter||x.chapter===chapter)&&(!session||String(x.session||'').toLowerCase()===session.toLowerCase())&&(!shift||String(x.shift||'')===shift)&&(!topic||x.topic===topic)&&(!paper||String(x.paper||'')===paper)&&(!term||[x.chapter,x.topic,x.question_text].join(' ').toLowerCase().includes(term)));}
-function startPracticeSession(rows,title,duration){testRows=rows;if(!testRows.length)return false;testModeTitle=title||'JEE Practice Test';testIndex=0;testDurationMinutes=Number(duration||60);testSeconds=testDurationMinutes*60;testAnswers={};testReview={};testSubmitted=false;clearInterval(testTimer);el('exam-workspace').classList.add('active');document.body.style.overflow='hidden';renderExam();testTimer=setInterval(()=>{if(testSeconds>0){testSeconds--;updateClock()}else submitTest(true)},1000);updateClock();return true;}
+function startPracticeSession(rows,title,duration,timed=true){testRows=rows;if(!testRows.length)return false;testModeTitle=title||'JEE Practice Test';testIndex=0;testDurationMinutes=Number(duration||60);testSeconds=timed?testDurationMinutes*60:0;testAnswers={};testReview={};testSubmitted=false;clearInterval(testTimer);el('exam-clock').textContent=timed?(String(Math.floor(testSeconds/60)).padStart(2,'0')+':'+String(testSeconds%60).padStart(2,'0')):'Practice';el('exam-workspace').classList.add('active');document.body.style.overflow='hidden';renderExam();if(timed){testTimer=setInterval(()=>{if(testSeconds>0){testSeconds--;updateClock()}else submitTest(true)},1000);updateClock()}return true;}
 function shuffleRows(rows){const out=[...rows];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
 function startTest(){
  const subjects=['Physics','Chemistry','Mathematics'];
@@ -487,21 +489,29 @@ function updateChapterTestOptions(){
  const exam=el('chapter-test-exam').value,sub=el('chapter-test-subject').value;
  const chapters=[...new Set(all.filter(q=>(!exam||q.exam===exam)&&(!sub||q.subject===sub)).map(q=>String(q.chapter||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  fillSelect('chapter-test-chapter','Select chapter',chapters);
+ fillSelect('chapter-test-topic','All topics in chapter',[]);
  updateChapterTestStatus();
 }
 function updateChapterTestStatus(){
  const exam=el('chapter-test-exam').value,sub=el('chapter-test-subject').value,chapter=el('chapter-test-chapter').value;
- const rows=all.filter(q=>(!exam||q.exam===exam)&&(!sub||q.subject===sub)&&(!chapter||q.chapter===chapter)&&q.question_text);
- el('chapter-test-status').textContent=chapter?(rows.length+' questions available in this chapter. The test will randomly select the requested number.'):'Select subject and chapter to see available questions.';
+ if(chapter){
+  const topics=[...new Set(all.filter(q=>(!exam||q.exam===exam)&&q.subject===sub&&q.chapter===chapter).map(q=>String(q.topic||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const topicNode=el('chapter-test-topic'),current=topicNode.value;
+  const existing=[...topicNode.options].slice(1).map(o=>o.value);
+  if(existing.join('|')!==topics.join('|')){fillSelect('chapter-test-topic','All topics in chapter',topics);if(topics.includes(current))topicNode.value=current;}
+ }
+ const topic=el('chapter-test-topic').value;
+ const rows=all.filter(q=>(!exam||q.exam===exam)&&(!sub||q.subject===sub)&&(!chapter||q.chapter===chapter)&&(!topic||q.topic===topic)&&q.question_text&&String(q.question_text).trim());
+ el('chapter-test-status').textContent=chapter?(rows.length+' questions available'+(topic?' in this topic':' in this chapter')+'. Choose a question count and start.'):'Select subject and chapter to see available questions.';
  el('start-chapter-test').disabled=!(sub&&chapter&&rows.length);
 }
 function startChapterTest(){
- const exam=el('chapter-test-exam').value,sub=el('chapter-test-subject').value,chapter=el('chapter-test-chapter').value,count=Number(el('chapter-test-count').value),duration=Number(el('chapter-test-duration').value);
- const pool=all.filter(q=>(!exam||q.exam===exam)&&q.subject===sub&&q.chapter===chapter&&q.question_text&&String(q.question_text).trim());
+ const exam=el('chapter-test-exam').value,sub=el('chapter-test-subject').value,chapter=el('chapter-test-chapter').value,topic=el('chapter-test-topic').value,count=Number(el('chapter-test-count').value),duration=Number(el('chapter-test-duration').value),mode=el('chapter-test-mode').value;
+ const pool=all.filter(q=>(!exam||q.exam===exam)&&q.subject===sub&&q.chapter===chapter&&(!topic||q.topic===topic)&&q.question_text&&String(q.question_text).trim());
  if(!pool.length){updateChapterTestStatus();return}
- if(count&&pool.length<count){el('chapter-test-status').textContent='Only '+pool.length+' questions are available. Choose a smaller test size or import more tagged questions.';return}
+ if(count&&pool.length<count){el('chapter-test-status').textContent='Only '+pool.length+' questions match this selection. Choose a smaller question count.';return}
  const rows=shuffleRows(pool).slice(0,count||pool.length);
- startPracticeSession(rows,'Chapter Test · '+sub+' · '+chapter,duration);
+ startPracticeSession(rows,(mode==='practice'?'Chapter Practice · ':'Chapter Test · ')+sub+' · '+chapter+(topic?' · '+topic:''),duration,mode!=='practice');
 }
 function updateClock(){const m=Math.floor(testSeconds/60),s=testSeconds%60;el('exam-clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');el('exam-clock').style.color=testSeconds<300?'#b42318':'#182b49';}
 function testStatus(i){const a=testAnswers[testRows[i].id],has=a!==undefined&&a!==''&&!(Array.isArray(a)&&!a.length),rev=!!testReview[i];return has&&rev?'both':has?'answered':rev?'review':'blank';}
@@ -581,7 +591,8 @@ el('topic-chapter').addEventListener('change',()=>{const subj=el('topic-subject'
 el('start-topic-practice').addEventListener('click',()=>{const subj=el('topic-subject').value,chap=el('topic-chapter').value,top=el('topic-name').value;if(!subj||!chap){el('topic-status').textContent='Select a subject and chapter first.';return}const rows=all.filter(x=>x.subject===subj&&x.chapter===chap&&(!top||x.topic===top));if(!rows.length){el('topic-status').textContent='No questions found for this chapter/topic. Check the imported chapter tags.';return}const label=subj+' · '+chap+(top?' · '+top:'');el('topic-status').textContent=rows.length+' questions loaded. Opening the CBT practice screen…';startPracticeSession(rows,'Chapter Practice · '+label,Math.max(15,Math.min(60,Math.ceil(rows.length*2))));});
 el('chapter-test-exam').addEventListener('change',updateChapterTestOptions);
 el('chapter-test-subject').addEventListener('change',updateChapterTestOptions);
-el('chapter-test-chapter').addEventListener('change',updateChapterTestStatus);
+el('chapter-test-chapter').addEventListener('change',()=>{el('chapter-test-topic').value='';updateChapterTestStatus()});
+el('chapter-test-topic').addEventListener('change',updateChapterTestStatus);
 el('chapter-test-count').addEventListener('change',updateChapterTestStatus);
 el('start-chapter-test').addEventListener('click',startChapterTest);
 el('start-test').addEventListener('click',startTest);el('exam-prev').addEventListener('click',()=>{testIndex=Math.max(0,testIndex-1);renderExam()});el('exam-save').addEventListener('click',saveNext);el('exam-review').addEventListener('click',()=>{testReview[testIndex]=!testReview[testIndex];nextExam()});el('exam-clear').addEventListener('click',()=>{delete testAnswers[testRows[testIndex].id];renderExam()});el('exam-submit').addEventListener('click',()=>submitTest(false));
