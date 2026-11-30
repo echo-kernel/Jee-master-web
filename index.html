@@ -469,7 +469,7 @@ window.addEventListener('appinstalled',()=>{el('install-app').textContent='App i
   const pair=await Promise.all([fetch('./app-version.json',{cache:'no-store'}),fetch('https://api.github.com/repos/echo-kernel/Jee-master-web/releases/tags/android-latest',{cache:'no-store'})]);
   if(!pair[0].ok||!pair[1].ok)throw Error('Update check unavailable');
   const local=await pair[0].json(),release=await pair[1].json();
-  const m=String(release.body||'').match(/Build:\\s*(\\d+)/i);
+  const m=String(release.body||'').match(/Build:\s*(\d+)/i);
   const latest=m?Number(m[1]):0, current=Number(local.build||0);
   const asset=(release.assets||[]).find(x=>x.name==='app-debug.apk');
   if(!asset)throw Error('APK not found');apkUrl=asset.browser_download_url;
