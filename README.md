@@ -11,3 +11,8 @@ To use a private question bank, open the app and import the JSON file from your 
 ## Deploy
 
 GitHub Actions deploys this repository to GitHub Pages on pushes to `main`. In repository Settings → Pages, select **GitHub Actions** as the build and deployment source if GitHub asks for it.
+
+
+## Rollback baseline
+
+The application source is intentionally restored to the JEE PRE APK build 20 baseline (`d06fae67e22ebf4637aaf9cfd92f71b0cd16c70b`).
