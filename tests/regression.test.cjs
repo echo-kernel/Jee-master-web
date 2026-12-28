@@ -12,11 +12,11 @@ function extract(source, pattern, label) {
   return match[0];
 }
 
-const answerHasValue = extract(html, /function answerHasValue\\(a\\)\\{[^\\n]*\\}/, 'answerHasValue');
-const answerIsCorrect = extract(html, /function answerIsCorrect\\(q,a\\)\\{[^\\n]*\\}/, 'answerIsCorrect');
-const score = vm.runInNewContext(answerHasValue + '\\n' + answerIsCorrect + '\\nanswerIsCorrect');
+const answerHasValue = extract(html, /function answerHasValue\(a\)\{[^\n]*\}/, 'answerHasValue');
+const answerIsCorrect = extract(html, /function answerIsCorrect\(q,a\)\{[^\n]*\}/, 'answerIsCorrect');
+const score = vm.runInNewContext(answerHasValue + '\n' + answerIsCorrect + '\nanswerIsCorrect');
 const shouldCacheRequest = vm.runInNewContext(
-  extract(sw, /function shouldCacheRequest\\(request\\)\\{[^\\n]*\\}/, 'shouldCacheRequest'),
+  extract(sw, /function shouldCacheRequest\(request\)\{[^\n]*\}/, 'shouldCacheRequest'),
   { URL, self: { location: { origin: 'https://echo-kernel.github.io' } } }
 );
 
