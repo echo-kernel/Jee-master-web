@@ -207,6 +207,12 @@ body{padding-bottom:0;background:var(--bg)}
 <div class="filters"><input id="bank-file" type="file" accept=".json,application/json"><button id="import-bank" type="button">Import question bank</button><button id="clear-bank" type="button">Remove imported bank</button></div>
 <p id="bank-status" class="muted" role="status">No private bank imported yet. The built-in sample question remains available.</p>
 </section>
+<section class="card" id="bank-auditor">
+<h2>Question bank health check</h2>
+<p class="muted">Run a local, read-only scan for duplicate questions, missing answers, invalid option references and incomplete metadata. Nothing in your bank is changed.</p>
+<div class="filters"><button id="run-bank-audit" type="button">Audit loaded question bank</button><button id="download-bank-audit" type="button" disabled>Download audit report</button></div>
+<p id="bank-audit-status" class="muted" role="status">No audit run yet.</p><div id="bank-audit-results" aria-live="polite"></div>
+</section>
 <section class="card" id="question-bank"><h2>Question bank</h2><div class="filters">
 <select id="exam"><option value="">All exams</option><option>JEE_MAIN</option><option>JEE_ADVANCED</option></select>
 <select id="subject"><option value="">All subjects</option><option>Physics</option><option>Chemistry</option><option>Mathematics</option></select>
@@ -245,6 +251,7 @@ body{padding-bottom:0;background:var(--bg)}
 </main>
 <footer>Question bank is being assembled in verified batches. Only questions checked against their source and answer key will be labelled verified. See the repository README for source and reuse policy.</footer>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" defer></script>
+<script src="./bank-audit.js"></script>
 <script>
 const mainNode=document.querySelector('main');
 const heroNode=mainNode.querySelector('.hero');
@@ -495,6 +502,57 @@ window.addEventListener('appinstalled',()=>{el('install-app').textContent='App i
   catch(e){window.open(apkUrl,'_system');}
  });
 })();
+
+// Read-only bank audit; report is generated on-device and never uploads question data.
+let latestBankAudit=null;
+const auditLabels={
+ duplicateQuestions:'Duplicate question text (same subject)',
+ duplicateIds:'Duplicate question IDs',
+ missingAnswers:'Questions without an answer',
+ invalidAnswerReferences:'Answers that do not match available option IDs',
+ missingQuestionText:'Questions with empty question text',
+ incompleteMetadata:'Questions missing subject/chapter/exam/type metadata'
+};
+function renderBankAudit(report){
+ const host=el('bank-audit-results');host.replaceChildren();
+ const summary=document.createElement('div');summary.className='stats';
+ [['Questions scanned',report.totalQuestions],...Object.entries(report.issueCounts).map(([key,count])=>[auditLabels[key],count])].forEach(([label,value])=>{
+  const card=document.createElement('div');card.className='stat';const strong=document.createElement('strong');strong.textContent=Number(value).toLocaleString();const caption=document.createElement('span');caption.textContent=label;card.append(strong,caption);summary.append(card);
+ });
+ host.append(summary);
+ Object.entries(report.findings).forEach(([key,items])=>{
+  if(!items.length)return;
+  const section=document.createElement('div');section.className='answer';
+  const heading=document.createElement('b');heading.textContent=auditLabels[key]+' · '+report.issueCounts[key];section.append(heading);
+  const list=document.createElement('ul');
+  items.slice(0,8).forEach(item=>{
+   const li=document.createElement('li');
+   if(Array.isArray(item))li.textContent='Rows '+item.map(x=>x.index).join(', ');
+   else li.textContent='Row '+item.index+(item.id?' · ID '+item.id:'')+(item.fields?' · Missing: '+item.fields.join(', '):'')+(item.unknownOptions?' · Unknown answer option(s): '+item.unknownOptions.join(', '):'');
+   list.append(li);
+  });
+  section.append(list);
+  if(items.length>8){const more=document.createElement('p');more.className='muted';more.textContent=(items.length-8)+' more; see downloaded JSON report.';section.append(more)}
+  host.append(section);
+ });
+ if(!Object.values(report.issueCounts).some(Boolean)){const clean=document.createElement('p');clean.className='answer';clean.textContent='No issues detected by these checks. This is a structural check, not proof that the answers are academically correct.';host.append(clean)}
+}
+el('run-bank-audit').addEventListener('click',()=>{
+ if(!all.length){el('bank-audit-status').textContent='No questions are loaded. Import or connect a question bank first.';return}
+ try{
+  latestBankAudit=window.JEEBankAudit.auditQuestionBank(all);
+  renderBankAudit(latestBankAudit);
+  el('download-bank-audit').disabled=false;
+  const total=Object.values(latestBankAudit.issueCounts).reduce((sum,n)=>sum+n,0);
+  el('bank-audit-status').textContent='Audit complete: '+latestBankAudit.totalQuestions.toLocaleString()+' questions scanned · '+total.toLocaleString()+' findings. Your bank was not modified.';
+ }catch(error){el('bank-audit-status').textContent='Audit failed: '+error.message}
+});
+el('download-bank-audit').addEventListener('click',()=>{
+ if(!latestBankAudit)return;
+ const blob=new Blob([JSON.stringify(latestBankAudit,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='jee-pre-bank-audit.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+
 boot();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
