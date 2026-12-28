@@ -15,8 +15,9 @@ function extract(source, pattern, label) {
 const answerHasValue = extract(html, /function answerHasValue\(a\)\{[^\n]*\}/, 'answerHasValue');
 const answerIsCorrect = extract(html, /function answerIsCorrect\(q,a\)\{[^\n]*\}/, 'answerIsCorrect');
 const score = vm.runInNewContext(answerHasValue + '\n' + answerIsCorrect + '\nanswerIsCorrect');
+const cachePolicy = extract(sw, /function shouldCacheRequest\(request\)\{[^\n]*\}/, 'shouldCacheRequest');
 const shouldCacheRequest = vm.runInNewContext(
-  extract(sw, /function shouldCacheRequest\(request\)\{[^\n]*\}/, 'shouldCacheRequest'),
+  cachePolicy + '\nshouldCacheRequest',
   { URL, self: { location: { origin: 'https://echo-kernel.github.io' } } }
 );
 
