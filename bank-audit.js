@@ -6,7 +6,7 @@
     return String(value == null ? '' : value)
       .replace(/<[^>]*>/g, ' ')
       .replace(/&nbsp;/gi, ' ')
-      .replace(/\\s+/g, ' ')
+      .replace(/\s+/g, ' ')
       .trim()
       .toLocaleLowerCase();
   }
